@@ -1,0 +1,386 @@
+/* 蜂鸣器作曲（buzzer-song）面板样式。类名前缀 bz-；颜色全用 styles.css 的现成变量。
+   注意：.bz-trow 是工具条的行，.bz-row 是卷帘里的一行格子——别混用（混过的教训：同名规则后者赢）。 */
+
+.bz-root {
+  --bz-cell-w: 44px;
+  --bz-cell-h: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: var(--text);
+  /* 面板窗的正文区自己不留边距：不留的话工具条顶在左上角、底部提示贴着窗底（12-18 巡检查出）。
+     卷帘本来就宽，四周让出这一点不影响摆格子 */
+  padding: 12px 14px;
+}
+
+.bz-root,
+.bz-modal {
+  font-family: var(--font-ui);
+}
+
+/* ───────────── 工具条 ───────────── */
+
+.bz-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+}
+
+.bz-trow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* 一行放不下的时候整件换行，别把文字挤成竖着的一列 */
+.bz-trow > * {
+  flex: none;
+}
+
+.bz-dim {
+  color: var(--dim);
+  font-size: 12.5px;
+}
+
+.bz-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--panel-border);
+  flex: none;
+}
+
+.bz-select,
+.bz-name,
+.bz-len select {
+  height: 30px;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.bz-select {
+  width: 150px;
+}
+
+.bz-name {
+  width: 150px;
+}
+
+.bz-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.bz-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.bz-speed input[type='range'] {
+  width: 150px;
+  accent-color: var(--accent);
+}
+
+.bz-speed b {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  min-width: 28px;
+  text-align: right;
+}
+
+.bz-len {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+/* ───────────── 钢琴卷帘 ───────────── */
+
+.bz-roll {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  min-height: 0;
+  /* 卷帘区自己裁（Q37 F18）：左边的琴键列内容有 674px 高，以前把整个面板撑出滚动条，
+     底部的提示行在 1100×640 要滚 230px 才看得见；裁掉后内部格子照旧在 .bz-scroll 里滚 */
+  overflow: hidden;
+}
+
+.bz-keys {
+  flex: none;
+  width: 96px;
+  padding-top: 24px;
+  display: grid;
+  grid-auto-rows: var(--bz-cell-h);
+  align-content: start;
+  min-height: 0;
+}
+
+.bz-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--panel-border);
+  overflow: hidden;
+}
+
+.bz-key-name {
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+.bz-key-freq {
+  font-size: 11px;
+  /* 频率小字走 -text 档（Q37 复量发现）：浅色下 --dim 只有约 4.0~4.3:1 */
+  color: var(--dim-text);
+  font-family: var(--font-mono);
+}
+
+.bz-keys .bz-black .bz-key-name {
+  color: var(--dim);
+}
+
+.bz-scroll {
+  flex: 1;
+  overflow: auto;
+  min-width: 0;
+  background: var(--input-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+}
+
+.bz-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--bz-len), var(--bz-cell-w));
+  height: 24px;
+  background: var(--panel-solid);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.bz-head-cell {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  border-left: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.bz-head-cell.bz-tick {
+  border-left-color: var(--panel-border);
+  color: var(--text);
+}
+
+.bz-head-cell.bz-play {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.bz-body {
+  display: grid;
+  grid-auto-rows: var(--bz-cell-h);
+  width: max-content;
+  min-width: 100%;
+}
+
+/* 卷帘里的一行格子（不是工具条的 .bz-trow） */
+.bz-row {
+  display: grid;
+  grid-template-columns: repeat(var(--bz-len), var(--bz-cell-w));
+  height: var(--bz-cell-h);
+}
+
+.bz-cell {
+  box-sizing: border-box;
+  border-left: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--panel-border);
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.bz-cell.bz-tick {
+  border-left-color: var(--hover);
+}
+
+/* 黑键行铺一点底色，像钢琴的黑键区 */
+.bz-row.bz-black .bz-cell {
+  background: rgba(127, 127, 127, 0.08);
+}
+
+/* 放了音：连音是一条整杆，开头那格是把手（不透明、圆角） */
+.bz-cell.bz-on {
+  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 52%, transparent);
+}
+
+.bz-cell.bz-start {
+  background: var(--accent);
+  border-radius: 6px 0 0 6px;
+}
+
+.bz-cell.bz-end {
+  border-radius: 0 6px 6px 0;
+}
+
+.bz-cell.bz-start.bz-end {
+  border-radius: 6px;
+}
+
+/* 试听唱到的这一列 */
+.bz-cell.bz-play {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.bz-row.bz-black .bz-cell.bz-play {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* 浅色下白叠加看不见（Q37 F14），翻成黑叠加 */
+[data-theme='light'] .bz-cell.bz-play {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .bz-row.bz-black .bz-cell.bz-play {
+  background: rgba(0, 0, 0, 0.09);
+}
+
+.bz-cell.bz-on.bz-play {
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1.5px;
+}
+
+/* ───────────── 底部动作区 ───────────── */
+
+.bz-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 8px;
+}
+
+.bz-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bz-circuit-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--dim);
+  flex-wrap: wrap;
+}
+
+.bz-circuit-hint.bz-warn {
+  /* 警告色当文字用，走 -text 档（Q37 F1）：浅色下原琥珀色压在白玻璃上只有 2.06:1；深色下等于原值 */
+  color: var(--warn-text);
+}
+
+.bz-tips {
+  font-size: 12.5px;
+}
+
+/* ───────────── 导出对话框（挂在 body 上，不留在面板里被裁） ───────────── */
+
+.bz-modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+}
+
+.bz-modal {
+  width: min(440px, 92vw);
+  background: var(--popover-bg, rgba(20, 23, 30, 0.95));
+  backdrop-filter: blur(28px);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  padding: 20px 24px;
+}
+
+.bz-modal h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.bz-modal-line {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.bz-modal p {
+  font-family: var(--font-ui);
+}
+
+.bz-modal-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ───────────── 空状态 ───────────── */
+
+.bz-empty {
+  margin: auto;
+  text-align: center;
+  font-size: 14px;
+}
+
+.bz-examples {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* 矮窗口（1100×640 那档，Q37 F18）：格子压矮、边距收紧，卷帘一屏多露几行；
+   工具条和底行不动（列宽 --bz-cell-w 不变，音符块的落点不受影响） */
+@media (max-height: 700px) {
+  .bz-root {
+    --bz-cell-h: 20px;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bz-cell,
+  .bz-modal {
+    transition: none;
+  }
+}

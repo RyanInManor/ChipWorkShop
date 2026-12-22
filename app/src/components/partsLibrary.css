@@ -1,0 +1,249 @@
+/* 元件库（配件栏）的样式：分类标签 + 搜索 + 卡片网格 + 悬停浮层。
+   面板的毛玻璃底、圆角、阴影都来自 styles.css 的 .panel，这里不重复上背景；
+   颜色一律用 styles.css 的变量，不写死新颜色。 */
+
+.plib-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.plib-head .panel-title {
+  padding: 0;
+}
+.plib-search {
+  width: 100%;
+  height: 30px;
+}
+
+/* 分类标签：胶囊按钮，放不下就换行。
+   以前是一行 + 藏起来的横向滚动条：分类从 8 个加到 10 个以后，后半截（基础元件 / 逻辑芯片 / 通信 / 传感 / 电源）
+   在哪种窗口里都点不到（12-19 R4 复核：横向溢出 360px、滚动条高度 0）。宁可多占一行半，不藏东西。 */
+.plib-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 2px;
+}
+.plib-tab {
+  flex: none;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.plib-tab:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.plib-tab[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* 卡片网格：列宽由面板宽度决定，约 238~300px 时自然排成两列 */
+.plib-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 8px 12px;
+}
+.plib-empty {
+  padding: 16px 8px;
+  font-size: 12.5px;
+}
+.plib-cat {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  padding: 8px 2px 4px;
+}
+.plib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+.plib-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text);
+  text-align: left;
+  cursor: grab;
+  user-select: none;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.plib-card:active {
+  cursor: grabbing;
+}
+.plib-card:hover,
+.plib-card:focus-visible {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.plib-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* 元件外观：浅色纸底（和画布一致，元件线条是按浅底画的），完整缩进 72px 高的框里 */
+.plib-thumb {
+  display: grid;
+  place-items: center;
+  height: 72px;
+  border-radius: 6px;
+  background: var(--sheet);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+.plib-thumb svg {
+  max-width: 100%;
+  max-height: 70px;
+}
+.plib-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.plib-desc {
+  font-size: 11px;
+  color: var(--dim);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 悬停浮层：挂在 body 上（面板会裁剪绝对定位的子元素），指到卡片右侧的画布上方；
+   只读提示，不接鼠标事件，避免挡操作 */
+.plib-tip {
+  position: fixed;
+  z-index: 60;
+  width: 260px;
+  max-height: min(420px, calc(100vh - 16px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  font-size: 12px;
+}
+.plib-tip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.plib-tip-head b {
+  font-size: 13px;
+}
+.plib-tip-type {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.plib-tip-desc {
+  margin: 4px 0 0;
+  color: var(--dim);
+  line-height: 1.5;
+}
+.plib-tip-sec {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  flex: none;
+}
+.plib-tip-pins {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  min-height: 0;
+}
+.plib-tip-pins li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2px 0;
+  border-bottom: 1px dashed var(--panel-border);
+}
+.plib-tip-pins li:last-child {
+  border-bottom: 0;
+}
+.plib-tip-pins code {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.plib-tip-pins span {
+  color: var(--dim);
+  min-width: 0;
+}
+.plib-tip-props {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.plib-tip-props em {
+  font-style: normal;
+  color: var(--dim);
+}
+.plib-tip-foot {
+  flex: none;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--panel-border);
+  color: var(--dim);
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plib-tab,
+  .plib-card {
+    transition: none;
+  }
+}
+
+/* ───────── 最小窗口（≤700 高，如 1100×640）：搜索头收紧、列表保底一张完整的卡 ─────────
+   R2 体检 A1：640 高时左栏高度不够分，.plib-list 实测只剩 20px，一张元件卡都看不见、没法加元件。
+   「元件参数」空态同档收成一条标题（propertiesPanel.css），.lib 的保底高度在 styles.css 的
+   同档媒体查询里；整个左栏再放不下时让左栏自己滚，不压坏别的面板。 */
+@media (max-height: 700px) {
+  .plib-head {
+    gap: 6px;
+    padding: 8px 12px 6px;
+  }
+  .plib-search {
+    height: 26px;
+  }
+  .plib-list {
+    min-height: 150px; /* 一张完整卡片实测 130px + 列表上下留白 */
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@sncc/app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "SNCC 界面（Vite + React + Monaco），仿真跑在 Web Worker"
+}

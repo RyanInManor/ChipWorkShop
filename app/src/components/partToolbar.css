@@ -1,0 +1,79 @@
+/*
+ * 选中元件的小按钮条（PartToolbar）：紧挨着选区的胶囊条，五个圆按钮。
+ * 配色走浮层一套的变量（--popover-*，styles.css 里深浅主题各一份），画布是浅色纸面时也清楚。
+ * 摆放位置由组件算好写进 style，这里只管长相和过渡。
+ */
+
+.part-toolbar {
+  position: fixed;
+  z-index: 60; /* 和画布右键菜单一层（canvas.css .canvas-menu） */
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--popover-border);
+  border-radius: 999px;
+  background: var(--popover-bg);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38);
+  /* 出现：淡入 + 从下往上 4 像素坐进来；hidden 切换时也走这套过渡 */
+  animation: pt-pop-in 120ms ease-out;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+/* 正在拖动元件时藏起来：元素还在原处（过渡才有得放），只是透明、点不到 */
+.part-toolbar.is-hidden {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+}
+
+@keyframes pt-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pt-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--popover-text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 160ms cubic-bezier(0.2, 0.7, 0.2, 1), color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pt-btn svg {
+  display: block;
+}
+.pt-btn:hover {
+  background: var(--hover);
+}
+.pt-btn:active {
+  background: var(--accent-soft);
+}
+/* 删除悬停变红：和界面里“危险”动作同一个红（--danger） */
+.pt-btn[data-act='delete']:hover,
+.pt-btn[data-act='delete']:active {
+  color: var(--danger);
+  background: rgba(229, 72, 77, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part-toolbar {
+    animation: none;
+    transition: none;
+  }
+  .pt-btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,538 @@
+/* 学情报告面板（learn-report）：学生自己的记录 + 老师收作业汇总。
+   颜色只用 styles.css 里现成的变量，深浅两套主题都成立；类名前缀 rp-。 */
+
+.rp-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* 页签：我的记录 / 收作业汇总 */
+.rp-tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 12px 16px 0;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.rp-tab {
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--dim);
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+}
+
+.rp-tab:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.rp-tab.active {
+  color: var(--text);
+  background: var(--hover);
+  border-color: var(--panel-border);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.rp-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rp-sec-title {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+  margin: 0 0 6px;
+}
+
+/* ── 学生侧 ── */
+
+.rp-idrow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.rp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rp-field label {
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.rp-field input {
+  background: var(--input-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  border-radius: 8px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 14px;
+  min-width: 0;
+  width: 170px;
+}
+
+.rp-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.rp-idhint {
+  font-size: 12.5px;
+  color: var(--dim);
+  padding-bottom: 6px;
+  min-width: 0;
+}
+
+/* 数字卡片 */
+.rp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.rp-stat {
+  background: var(--hover);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 10px 12px 8px;
+  min-width: 0;
+}
+
+.rp-stat b {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rp-stat b small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.rp-stat span {
+  display: block;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 最近 30 天活动条 */
+.rp-cal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.rp-day {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--hover);
+  border: 1px solid var(--panel-border);
+}
+
+.rp-day[data-level='1']::after,
+.rp-day[data-level='2']::after,
+.rp-day[data-level='3']::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.rp-day[data-level='1']::after {
+  opacity: 0.35;
+}
+
+.rp-day[data-level='2']::after {
+  opacity: 0.65;
+}
+
+.rp-day[data-level='3']::after {
+  opacity: 1;
+}
+
+.rp-cal-note {
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+/* 例程 / 游戏 / 任务清单 */
+.rp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rp-chip {
+  font-size: 12.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--hover);
+  border: 1px solid var(--panel-border);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rp-chip .rp-dim {
+  color: var(--dim);
+}
+
+.rp-empty {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.rp-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.rp-actions .rp-spacer {
+  flex: 1;
+}
+
+/* ── 老师侧 ── */
+
+.rp-drop {
+  border: 1px dashed var(--panel-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rp-drop.over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rp-drop-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rp-drop-hint {
+  font-size: 12.5px;
+  color: var(--dim);
+  min-width: 0;
+  /* 提示里有 .sncchomework.json 这种不可断行的长词，窗口窄时允许在任意字符处折行，别把面板撑出横向滚动 */
+  overflow-wrap: anywhere;
+}
+
+/* 「正在读文件夹…」：递归读拖进来的目录时，顶替提示语的那行字 */
+.rp-scanning {
+  font-size: 12.5px;
+  color: var(--dim);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rp-files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 108px;
+  overflow: auto;
+  font-size: 12.5px;
+}
+
+.rp-file {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.rp-file .rp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.rp-file.err {
+  color: var(--danger);
+}
+
+.rp-file .rp-why {
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* 汇总表：就是一张成绩单，不做后台表格的样子 */
+.rp-table-wrap {
+  min-width: 0;
+}
+
+.rp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.rp-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dim);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--panel-border);
+  white-space: nowrap;
+}
+
+.rp-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--panel-border);
+  min-width: 0;
+}
+
+.rp-table th.num,
+.rp-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-table tr.rp-row {
+  cursor: pointer;
+}
+
+.rp-table tr.rp-row:hover {
+  background: var(--hover);
+}
+
+.rp-table tr.rp-open,
+.rp-table tr.rp-open:hover {
+  background: var(--accent-soft);
+}
+
+.rp-arrow {
+  color: var(--dim);
+  display: inline-block;
+  transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+tr.rp-open .rp-arrow {
+  transform: rotate(90deg);
+}
+
+.rp-detail > td {
+  background: var(--hover);
+  border-bottom: 1px solid var(--panel-border);
+  padding: 12px 14px;
+}
+
+.rp-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 24px;
+}
+
+.rp-quizlist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 12.5px;
+}
+
+.rp-quizline {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.rp-quizline .rp-when {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  font-size: 11px;
+}
+
+.rp-quizline .rp-stem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.rp-mark-ok {
+  color: var(--ok);
+  flex: none;
+}
+
+.rp-mark-no {
+  color: var(--danger);
+  flex: none;
+}
+
+.rp-kv {
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rp-kv b {
+  font-weight: 600;
+}
+
+.rp-openhw {
+  align-self: flex-start;
+}
+
+/* 两张小统计：按学生看 / 按题看 */
+.rp-digest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.rp-barlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rp-bar-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 42px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+}
+
+.rp-bar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.rp-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--hover);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.rp-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.rp-bar.low i {
+  background: var(--danger);
+}
+
+.rp-bar-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+
+/* 按题看的小表 */
+.rp-qtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.rp-qtable th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dim);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--panel-border);
+  white-space: nowrap;
+}
+
+.rp-qtable td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--panel-border);
+  min-width: 0;
+}
+
+.rp-qtable th.num,
+.rp-qtable td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-qtable tr.rp-qworst td {
+  color: var(--danger);
+}
+
+.rp-qstem {
+  display: block;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rp-qtags {
+  color: var(--dim);
+  font-size: 11px;
+}
+
+.rp-count {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+@media (max-width: 980px) {
+  .rp-digest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rp-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

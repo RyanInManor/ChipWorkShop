@@ -1,0 +1,104 @@
+/* 更新这一块（U1）：设置弹层里的版本 / 更新区，和拖 zip 进窗口时盖全窗口的提示层。
+   都在 .popover（不带 overflow:hidden 的浮层）里，普通块级布局，不用跟 .panel 抢优先级。 */
+
+/* 版本行：名字 + 版本号，下面一排两颗按钮（检查更新 / 从文件更新） */
+.upd-version-line {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.upd-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+}
+.upd-actions .btn {
+  flex: none;
+}
+
+/* 更新状态的小块（有新版 / 下载中 / 已准备好 / 出错） */
+.upd-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 6px 4px 2px;
+  padding: 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: var(--hover);
+}
+.upd-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.upd-dim {
+  font-size: 11px;
+  color: var(--dim);
+}
+.upd-note {
+  font-size: 12px;
+  color: var(--dim);
+  white-space: pre-wrap;
+}
+.upd-go {
+  margin-top: 6px;
+  align-self: flex-start;
+}
+.upd-err {
+  color: var(--warn);
+}
+.upd-ready {
+  border-color: var(--accent);
+}
+.upd-line {
+  font-size: 12px;
+  color: var(--dim);
+  padding: 4px 8px 0;
+}
+.upd-bar {
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(128, 128, 128, 0.25);
+}
+.upd-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.upd-switch {
+  margin-top: 2px;
+}
+
+/* 拖 zip 进窗口时的全窗口提示层（不接鼠标事件，拖放由窗口级监听处理） */
+.upd-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 13, 20, 0.72);
+  pointer-events: none;
+}
+.upd-drop-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  padding: 34px 46px;
+  border: 2px dashed var(--accent);
+  border-radius: 18px;
+  background: rgba(16, 19, 26, 0.9);
+  text-align: center;
+}
+.upd-drop-box b {
+  font-size: 24px;
+  color: var(--text);
+}
+.upd-drop-box span {
+  font-size: 13px;
+  color: var(--dim);
+}

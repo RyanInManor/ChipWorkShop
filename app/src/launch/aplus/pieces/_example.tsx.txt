@@ -1,0 +1,18 @@
+/**
+ * A+ 的一块：<编号> 写什么（模板）。复制成 <编号>.tsx，删掉这段说明。
+ * 插槽和规矩见 ../index.ts；设计语言见 docs/DESIGN.md。
+ */
+import type { JSX } from 'react';
+import type { LaunchPageProps } from '../../LaunchPage';
+import type { APlusPiece } from '../index';
+import './<编号>.css';
+
+function Thing({ scenery }: LaunchPageProps): JSX.Element | null {
+  // 还没取到风景就先别画（整页这时是深色底 + 中央品牌字）
+  if (!scenery) return null;
+  return <div className="ap-<编号>-root">{/* 你的东西 */}</div>;
+}
+
+const piece: APlusPiece = { id: '<编号>', slot: 'hero', order: 10, Component: Thing };
+
+export default piece;

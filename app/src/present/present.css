@@ -1,0 +1,217 @@
+/*
+ * 演示模式（present-mode）的样式。类名一律 pm- 前缀。
+ * 浮层挂在 body 上（不在任何面板里，不会被毛玻璃面板裁掉），pointer-events 全关，不挡点击。
+ * 颜色用 styles.css 的现成变量（--accent 跟每日风景走，--popover-* 跟深浅主题走）。
+ */
+
+/* ───────── 浮层 ───────── */
+
+.pm-layer {
+  position: fixed;
+  inset: 0;
+  /* 高于确认对话框(80)、帮助(100)、编辑器右键菜单和更新浮层(200)；
+     pointer-events 全关，永远不挡点击 */
+  z-index: 300;
+  pointer-events: none;
+  font-family: var(--font-ui);
+}
+
+/* 鼠标大圆环：跟着鼠标走。位置全靠 JS 写 transform（rAF 合并），停 3 秒后变淡 */
+.pm-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 999px;
+  border: 4px solid var(--accent, #2aa876);
+  background: rgba(42, 168, 118, 0.1);
+  box-shadow:
+    0 0 18px var(--accent-glow, rgba(42, 168, 118, 0.45)),
+    inset 0 0 12px var(--accent-glow, rgba(42, 168, 118, 0.3));
+  /* 开着但鼠标还没动过：停在屏幕外，不悬在角落里吓人 */
+  transform: translate3d(-200px, -200px, 0);
+  opacity: 0.95;
+  transition: opacity 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.pm-ring.pm-idle {
+  opacity: 0.4;
+}
+
+/* 点击波纹：从鼠标那里扩散一圈（JS 建的节点，动画完了自己走）。
+   投屏上要看得清：圈大一点、停留约 0.75 秒 */
+.pm-ripple {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 999px;
+  border: 4px solid var(--accent, #2aa876);
+  animation: pm-ripple 750ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes pm-ripple {
+  from {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(8);
+    opacity: 0;
+  }
+}
+
+/* 按键大字：屏幕底部中间（画布工具条、提示条都在底部中间偏上，这里放得更低、错开）。
+   停 1.5 秒后 JS 加 pm-key-fade 淡出 */
+.pm-key {
+  position: fixed;
+  left: 50%;
+  bottom: 46px;
+  padding: 10px 28px;
+  border-radius: 12px;
+  background: var(--popover-bg, rgba(20, 23, 30, 0.95));
+  border: 1.5px solid var(--accent, #2aa876);
+  color: var(--popover-text, #e9e7e1);
+  font-family: var(--font-mono, monospace);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  opacity: 1;
+  transform: translateX(-50%);
+  transition: opacity 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: pm-key-in 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pm-key.pm-key-fade {
+  opacity: 0;
+}
+@keyframes pm-key-in {
+  from {
+    transform: translateX(-50%) translateY(12px);
+    opacity: 0;
+  }
+}
+
+/* ───────── 开关控件（设置弹层、面板里同一份） ───────── */
+
+.pop-item.pm-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.pm-toggle-state {
+  flex: none;
+  min-width: 34px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  color: var(--dim);
+}
+.pm-toggle.on .pm-toggle-state {
+  background: var(--accent-soft, rgba(42, 168, 118, 0.2));
+  border-color: var(--accent, #2aa876);
+  color: var(--text);
+}
+.pm-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* ───────── 面板内容 ───────── */
+
+.pm-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* 面板窗的正文区自己不留边距，边距要面板自己给；不留的话第一行字贴着左框、「完成」顶在右下角（12-18 巡检查出）。
+     和电路找茬（.sf-wrap）、芯片养成（.pet-panel）同一套 */
+  padding: 16px 18px;
+}
+.pm-panel-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.pm-panel-switch .pop-item.pm-toggle {
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.pm-panel-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+.pm-panel-list kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+  background: var(--hover, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--panel-border);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+.pm-panel-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ───────── 演示模式开着时：画布上指到的 / 选中的更醒目 ─────────
+   只在 html[data-present='1'] 下生效，别的界面一个像素都不动。
+   类名来自 Canvas.tsx：元件 = g.part（选中加 .sel，内含 .part-sel-box 选中框）。 */
+
+html[data-present='1'] .canvas .part:hover path,
+html[data-present='1'] .canvas .part:hover line,
+html[data-present='1'] .canvas .part:hover rect,
+html[data-present='1'] .canvas .part:hover circle,
+html[data-present='1'] .canvas .part:hover polyline,
+html[data-present='1'] .canvas .part:hover polygon {
+  stroke-width: 2.6px;
+}
+html[data-present='1'] .canvas .part.sel .part-sel-box {
+  stroke-width: 3px;
+}
+
+/* ───────── 退出按钮：开着演示模式时右下角一颗看得见的 ─────────
+   浮层 pointer-events 全关，按钮在层外面、自己接鼠标。
+   位置钉在右下角（12-18 改）。原来钉在右上角（top 52px、right 12px），按作者的窗口大小（约 1480×920）量出来它压着别人：
+   工作台里顶栏高 58、里面的窗口按钮「⤢ / ×」有 56 高，它的下半截 23 像素被这颗按钮盖住（点窗口按钮会变成退出演示）；
+   小窗口样子下压着「换主题」那颗的底边；主界面上压着右侧功能条最顶上「全局搜索」那颗的上沿，还贴着时钟的日期行。
+   右下角两个页面都没有能点的东西（工作台是编译输出区的空白角、主界面是播放条的底边）。
+   守着这条的是冒烟剧本 present-toggle 的 present-on 检查（这颗按钮不许压住任何能点的东西） */
+.pm-exit {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 300; /* 和浮层一层：盖在面板、帮助之上，投屏时一定看得见 */
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* ───────── 动效尊重系统设置（DESIGN 第 5 条） ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-ripple {
+    display: none;
+  }
+  .pm-key {
+    animation: none;
+    transition-duration: 0.01ms;
+  }
+  .pm-ring {
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@sncc/service",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "SNCC 本机服务：编译 / 列串口 / 烧录 / 托管界面（只监听 127.0.0.1）"
+}

@@ -1,0 +1,132 @@
+/*
+ * 「存档与 U 盘」（设置弹层里的一块，SyncSection.tsx）的样式。
+ * 骨架照设置弹层现有的 pop-title / pop-item / pop-static，只补这块自己的小地方。
+ */
+
+/* 一份存档的卡片：说明 + 两颗按钮 */
+.sync-archive {
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 4px 0 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.sync-archive-line {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.sync-archive-line b {
+  font-size: 13px;
+}
+
+/* 路径很长：单行截断，完整路径看悬停提示 */
+.sync-path {
+  opacity: 0.66;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sync-archive-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 名字 / 班级的冲突：一行一个，让学生挑 */
+.sync-conflict {
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 4px 0 8px;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.sync-conflict-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sync-conflict-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.sync-conflict-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 合并说明：小字放最后 */
+.sync-note {
+  opacity: 0.72;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 2px 2px 0;
+}
+
+/* ───────────── 成就码（本块末尾：没有 U 盘时把进度抄成一串码带走） ───────────── */
+
+.sync-code-actions {
+  display: flex;
+  gap: 8px;
+  padding: 2px 8px;
+}
+
+/* 码本体：大号等宽字。点一下整串选中（剪贴板不给用时 Ctrl+C 靠它） */
+.sync-code-value {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  letter-spacing: 0.05em;
+  line-height: 1.45;
+  word-break: break-all;
+  user-select: all;
+  padding: 8px 10px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  margin: 2px 8px 0;
+}
+
+.sync-code-panel {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.sync-code-panel > span {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+  padding: 0 8px;
+}
+
+/* 输码的框：长相走全局 .input，这里只管等宽字和左右对齐 */
+.sync-code-input {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  margin: 0 8px;
+}
+
+.sync-code-error {
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 0 8px;
+}
+
+.sync-code-ok {
+  color: var(--ok);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 0 8px;
+}

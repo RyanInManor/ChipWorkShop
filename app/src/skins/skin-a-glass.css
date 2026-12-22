@@ -1,0 +1,212 @@
+/*
+ * 皮肤「a-glass」——默认那套的玻璃精修：更透、更有层次。
+ * 意图（DESIGN.md 开头那句）：让「玻璃工作台压在每日风景上」真的成立，文字对比度不降。
+ *   - 面板比滑杆值再透一档（calc 减 0.12，滑杆仍然生效），模糊少一点、饱和多一点，
+ *     风景的纹理和颜色能从面板后面透出来；
+ *   - 光从上面来：1px 顶部内高光，面板边缘上亮下暗（border-top 更亮）；
+ *   - 三层落影：贴地小影 + 中距离 + 远距离大软影，面板像压在风景上而不是浮在黑底上；
+ *   - 面板标题统一加一小段强调色刻度线（绝对定位，不占布局）；
+ *   - 编辑器工具条/文件标签分层（顶部内高光 + 深色分隔线），代码区一圈内描边；
+ *   - 画布纸加暖色渐变和纸感落影——一张放在玻璃桌上的纸；
+ *   - 弹层玻璃化但比面板实；滚动条、输入框井底色统一。
+ * 全部规则挂在 html[data-skin='a-glass'] 下；只动颜色 / 背景 / 阴影 / 描边 / 字距，
+ * 不动任何元素的位置和尺寸（刻度线、内描边都是绝对定位 / outline，不占布局）。
+ */
+
+/* ───────── 0. 变量层 ─────────
+   注意：设置里的「面板透明度」滑杆是往 <html> 上写内联 --panel-alpha，样式表改不了它，
+   所以这里在使用它的变量上做减法——滑杆拉多少都还比默认透一档，用户的滑杆不被皮肤废掉。 */
+html[data-skin='a-glass'] {
+  /* 面板：默认 rgba(16,19,26,.66) → 滑杆 0.66 时这里 = 0.54。色相往深蓝再压半档（13,16,22），玻璃更有"凉"感 */
+  --panel: rgba(13, 16, 22, calc(var(--panel-alpha) - 0.12));
+  /* 弹层（设置/右键菜单/提示）：比面板实一档但还留 5% 透，玻璃感的最后一层 */
+  --panel-solid: rgba(24, 27, 34, 0.95);
+  --popover-bg: rgba(24, 27, 34, 0.94);
+  /* 输入框 / 工具按钮的井底：比默认亮一档（.07→.085），在更透的面板上把"凹槽"立起来 */
+  --input-bg: rgba(255, 255, 255, 0.085);
+  color-scheme: dark;
+  /* 原生滚动条统一成细透明轨 + 半透明滑块（scrollbar-color 是继承属性，只改色不改几何） */
+  scrollbar-color: rgba(255, 255, 255, 0.17) transparent;
+}
+html[data-skin='a-glass'][data-theme='light'] {
+  /* 浅色：白玻璃也透一档（默认滑杆 0.66 时这里 = 0.69，默认是 0.79）。
+     井底方向和深色一致——比面板亮的白凹槽（默认是往深里压，亮风景下会把灰字对比压破） */
+  --panel: rgba(255, 255, 255, calc(var(--panel-alpha) * 1.2 - 0.1));
+  --panel-solid: rgba(255, 255, 255, 0.97);
+  --popover-bg: rgba(255, 255, 255, 0.97);
+  --input-bg: rgba(255, 255, 255, 0.55);
+  color-scheme: light;
+  scrollbar-color: rgba(15, 23, 42, 0.22) transparent;
+}
+
+/* ───────── 1. 风景纱轻一档 ─────────
+   暗纱默认 .60/.26/.62，工作台里风景几乎看不见。轻两档，顶底仍压着，浅色字照旧看得清
+   （真正承着文字的面板自己有半透明底，纱只管缝隙里露出来的风景）。 */
+html[data-skin='a-glass'] .scenery-veil {
+  background: linear-gradient(180deg, rgba(8, 10, 14, 0.44) 0%, rgba(8, 10, 14, 0.13) 38%, rgba(8, 10, 14, 0.5) 100%);
+}
+html[data-skin='a-glass'][data-theme='light'] .scenery-veil {
+  background: linear-gradient(180deg, rgba(240, 242, 245, 0.56) 0%, rgba(240, 242, 245, 0.28) 38%, rgba(240, 242, 245, 0.64) 100%);
+}
+
+/* ───────── 2. 面板：更透的玻璃 + 顶部内高光 + 有方向的边缘 + 三层落影 ───────── */
+html[data-skin='a-glass'] .panel {
+  /* 顶层渐变：顶部一层很淡的天光、底部一点下沉的重量，玻璃的"体积"就出来了 */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 24%, rgba(255, 255, 255, 0) 46%, rgba(4, 6, 10, 0.14) 100%),
+    var(--panel);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  /* 边缘明暗有方向：上边最亮（接天光）、下边最暗（落影侧） */
+  border-color: rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.17);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 10px 26px rgba(0, 0, 0, 0.24),
+    0 32px 72px rgba(0, 0, 0, 0.28);
+}
+html[data-skin='a-glass'][data-theme='light'] .panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0) 52%, rgba(15, 23, 42, 0.05) 100%),
+    var(--panel);
+  border-color: rgba(15, 23, 42, 0.1);
+  border-top-color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(30, 36, 50, 0.14),
+    0 10px 26px rgba(30, 36, 50, 0.12),
+    0 32px 72px rgba(30, 36, 50, 0.14);
+}
+
+/* ───────── 3. 面板标题：强调色刻度线 + 字距，统一各面板 ─────────
+   刻度线是绝对定位的小竖条，坐在标题行左端的留白里（文字起点 12px 不动，不占布局）。
+   .plib-head .panel-title 的 padding 被覆写成 0、元素整体右移了 12px，所以它的刻度线往左让 8px 对齐。 */
+html[data-skin='a-glass'] .panel-title {
+  position: relative;
+  letter-spacing: 0.06em;
+}
+html[data-skin='a-glass'] .panel-title::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+html[data-skin='a-glass'] .plib-head .panel-title::before {
+  left: -8px;
+}
+html[data-skin='a-glass'] .props-title.panel-title::before {
+  height: 14px;
+}
+
+/* ───────── 4. 编辑器：工具条 / 文件标签分层 + 代码区内描边 ───────── */
+html[data-skin='a-glass'] .editor-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  /* 分隔线换成下沉感的暗线：工具条像凹在玻璃上沿的一条槽（浅色主题在下面另给） */
+  border-bottom-color: rgba(0, 0, 0, 0.38);
+}
+html[data-skin='a-glass'][data-theme='light'] .editor-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.1));
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+html[data-skin='a-glass'] .ed-tab {
+  /* 文件标签：一块小凸片——顶边亮、内顶高光、井底渐变 */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.01)), rgba(255, 255, 255, 0.03);
+  border-top-color: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html[data-skin='a-glass'][data-theme='light'] .ed-tab {
+  background: rgba(255, 255, 255, 0.55);
+  border-top-color: rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+/* 代码区的内描边：一圈 1px 描边勾出"玻璃里嵌着一块屏"（::after 覆盖层，不占布局、不挡点击）
+   12-19：编辑器面板不再裁切（补全菜单要能伸出面板），这一圈跟着编辑区收圆角 */
+html[data-skin='a-glass'] .ed-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+html[data-skin='a-glass'][data-theme='light'] .ed-body::after {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+/* ───────── 5. 底部面板：标签栏与当前标签的层次 ───────── */
+html[data-skin='a-glass'] .bottom .tabs {
+  border-bottom-color: rgba(0, 0, 0, 0.38);
+}
+html[data-skin='a-glass'][data-theme='light'] .bottom .tabs {
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+html[data-skin='a-glass'] .bottom .tab.on {
+  border-top-color: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+html[data-skin='a-glass'][data-theme='light'] .bottom .tab.on {
+  border-top-color: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* ───────── 6. 画布纸：暖渐变 + 纸感落影（两种主题下纸都是这张 #f6f5ef）───────── */
+html[data-skin='a-glass'] .canvas-wrap {
+  background: linear-gradient(180deg, #faf9f2 0%, #f6f5ef 52%, #f0eee4 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(70, 60, 40, 0.08),
+    0 1px 2px rgba(58, 48, 30, 0.2),
+    0 12px 28px rgba(48, 40, 26, 0.26),
+    0 34px 80px rgba(42, 34, 20, 0.3);
+}
+
+/* ───────── 7. 弹层：玻璃化但比面板实（底色走 0 里的变量，这里补光形）───────── */
+html[data-skin='a-glass'] .popover {
+  backdrop-filter: blur(26px) saturate(1.3);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  border-top-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 18px 48px rgba(0, 0, 0, 0.42);
+}
+html[data-skin='a-glass'][data-theme='light'] .popover {
+  border-top-color: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(30, 36, 50, 0.12),
+    0 18px 48px rgba(30, 36, 50, 0.2);
+}
+
+/* ───────── 8. 卡片井统一：属性卡 / 调试分组卡 ─────────
+   默认里这几处是 .04 的白、输入框是 .07，两档井底在玻璃上显得杂；
+   深色统成同一档 .055 + 内顶高光；浅色主题保留自己的井底（往深压的那档），只补一条不被上面盖掉。 */
+html[data-skin='a-glass'] .pp-card,
+html[data-skin='a-glass'] .dbg-sec {
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html[data-skin='a-glass'][data-theme='light'] .pp-card,
+html[data-skin='a-glass'][data-theme='light'] .dbg-sec {
+  background: rgba(0, 0, 0, 0.03);
+  box-shadow: none;
+}
+
+/* ───────── 9. 状态小胶囊（快捷键 / 行, 列）底色统一进弹层玻璃那一档 ───────── */
+html[data-skin='a-glass'] .ed-keys,
+html[data-skin='a-glass'] .ed-pos {
+  background: rgba(20, 23, 30, 0.7);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html[data-skin='a-glass'][data-theme='light'] .ed-keys,
+html[data-skin='a-glass'][data-theme='light'] .ed-pos {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(15, 23, 42, 0.08);
+}

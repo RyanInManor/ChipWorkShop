@@ -1,0 +1,18 @@
+/* 接线点图层（JunctionLayer）：实心小圆点 + 选中虚线框。
+   纯视觉层：不接鼠标事件——点它要落到它底下的引脚热区上（选中 / 从接线点拖线都走画布原有通道）。 */
+.junction-layer {
+  pointer-events: none;
+}
+
+.junction-dot {
+  fill: var(--wire, #4d4a42);
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.junction-sel {
+  fill: none;
+  stroke: var(--accent, #e08a3c);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 2.4;
+}

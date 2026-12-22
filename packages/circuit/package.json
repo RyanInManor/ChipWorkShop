@@ -1,0 +1,11 @@
+{
+  "name": "@sncc/circuit",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "SNCC 的电路引擎：原理图网表 + 元件库（电气模型 + 外观）+ 混合信号求解",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

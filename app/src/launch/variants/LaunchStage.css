@@ -1,0 +1,1015 @@
+/* LaunchStage（全景舞台主界面）样式 — 设计语言见 docs/DESIGN.md。
+   骨架：风景铺满（30s 缓慢放大）+ 暗纱和颗粒 + 左侧大标题区（压在暗纱上，永远是浅字）
+   + 右侧 38% 玻璃栏 + 底部功能卡片架，右下角留给播放条（PlayerDock 自带 fixed，约 392×120）。
+   玻璃一套颜色挂在 .stage 的 --g-* 变量上，面板底色由组件按风景调色板算好写进 background
+   （样式表里留了同位置的兜底 --g-rail-bg）；data-glass="light" 是浅色主题 + 风景够暗时的浅玻璃。
+   标题区 / 顶栏 / 中央品牌字永远压在暗纱上，用固定的浅字（照 launch.css 的做法），不跟玻璃翻色。
+   主按钮沿用 .launch-enter 这个类名（ui-shot 的 --enter 和冒烟都认它），但样式加 .stage 前缀，
+   不和 launch.css 的同名规则打架（谁后打包谁赢的事根本不发生）。 */
+
+.stage {
+  /* 玻璃（深，默认）：文字、描边、卡片底、小片底 */
+  --g-text: #eceae4;
+  --g-dim: rgba(236, 234, 228, 0.66);
+  --g-faint: rgba(236, 234, 228, 0.42);
+  --g-line: rgba(255, 255, 255, 0.1);
+  --g-card: rgba(255, 255, 255, 0.055);
+  --g-card-hover: rgba(255, 255, 255, 0.1);
+  --g-chip: rgba(255, 255, 255, 0.08);
+  --g-scroll: rgba(150, 160, 170, 0.32);
+  --g-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+  /* 玻璃底色兜底：染一层风景主色（没算出来就这个偏青的底）+ 深底 */
+  --g-rail-bg: linear-gradient(180deg, rgba(47, 74, 68, 0.24), rgba(47, 74, 68, 0.18)), rgba(12, 15, 19, 0.74);
+  /* 标题区永远是浅字（压在暗纱风景上，跟主题无关） */
+  --text: #eceae4;
+  --dim: rgba(236, 234, 228, 0.72);
+}
+
+.stage[data-glass='light'] {
+  --g-text: #1d2126;
+  --g-dim: rgba(29, 33, 38, 0.66);
+  --g-faint: rgba(29, 33, 38, 0.42);
+  --g-line: rgba(24, 30, 38, 0.14);
+  --g-card: rgba(255, 255, 255, 0.5);
+  --g-card-hover: rgba(255, 255, 255, 0.75);
+  --g-chip: rgba(29, 33, 38, 0.07);
+  --g-scroll: rgba(30, 40, 50, 0.25);
+  --g-shadow: 0 18px 48px rgba(20, 30, 40, 0.18);
+  --g-rail-bg: linear-gradient(180deg, rgba(47, 74, 68, 0.32), rgba(47, 74, 68, 0.24)), rgba(246, 245, 241, 0.82);
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #0b0d12;
+  color: var(--text);
+  font-family: var(--font-ui, 'Segoe UI', 'Microsoft YaHei UI', system-ui, sans-serif);
+}
+
+/* ── 背景：风景 600ms 淡入，30s 内 1.00 → 1.06 极缓慢放大（往返）── */
+
+.stage-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.stage-bg.is-ready {
+  opacity: 1;
+}
+.stage-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 暗色渐变纱：比原启动页轻（这页玻璃面板自己有底，风景要多透出来一点）；
+   左侧再压一层横向渐变，把大标题区底下的图压暗，字才压得住 */
+.stage-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 10, 14, 0.55) 0%, rgba(8, 10, 14, 0.3) 52%, rgba(8, 10, 14, 0.6) 100%);
+}
+.stage-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(8, 10, 14, 0.55) 0%, rgba(8, 10, 14, 0.3) 38%, rgba(8, 10, 14, 0) 66%);
+}
+
+/* 极淡的颗粒（照原启动页） */
+.stage-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.4px),
+    radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1.4px);
+  background-size: 5px 5px, 7px 7px;
+  background-position: 0 0, 3px 4px;
+}
+
+/* ── 风景没就位时：中央品牌字 + 一条极细的加载光带 ── */
+
+.stage-center {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.stage-center.is-hidden {
+  opacity: 0;
+}
+.stage-center span {
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: var(--dim);
+}
+
+.stage-loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 128px;
+  height: 2px;
+  margin: 40px 0 0 -64px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  pointer-events: none;
+}
+.stage-loader i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(233, 231, 225, 0.9), transparent);
+}
+
+/* ── 顶栏：左上小字标；右上角是窗口按钮（props.windowButtons，全屏时浮出来盖住这个角）── */
+
+.stage-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 22px 28px;
+  pointer-events: none;
+}
+.stage-top > * {
+  pointer-events: auto;
+}
+.stage-brand {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+
+/* ── 主体：左标题区 + 右玻璃栏 ── */
+
+.stage-body {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 20px;
+  padding: 58px 28px 0;
+}
+
+/* ── 左侧大标题区 ── */
+
+.stage-hero {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 8px;
+  /* 小窗口里内容多时自己滚（滚动条藏掉，别破坏整页的干净） */
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.stage-hero::-webkit-scrollbar {
+  display: none;
+}
+
+.stage-kicker {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.stage-kicker::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  /* 艳色只做点缀：这一点小光点就是它在整页最大的露面 */
+  background: var(--scene-vivid, var(--accent, #2aa876));
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--scene-vivid, var(--accent, #2aa876)) 45%, transparent);
+}
+.stage-kicker-scene {
+  min-width: 0;
+  color: var(--text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-kicker-credit {
+  min-width: 0;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-title {
+  margin: 0;
+  font-size: clamp(46px, 3.75vw, 104px);
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  line-height: 1.04;
+  color: var(--text);
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.35);
+}
+
+.stage-tagline {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(14px, 0.66vw, 17px);
+  line-height: 1.65;
+  color: var(--dim);
+}
+
+.stage-quote {
+  margin: 2px 0 0;
+  max-width: 36em;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--scene-accent, var(--accent, #2aa876));
+}
+.stage-quote blockquote {
+  margin: 0;
+  font-size: clamp(13.5px, 0.6vw, 15.5px);
+  line-height: 1.7;
+  color: var(--text);
+  opacity: 0.92;
+}
+.stage-quote figcaption {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.stage-clock {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 8px;
+  min-width: 0;
+}
+.stage-time {
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: clamp(34px, 2.4vw, 62px);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
+}
+.stage-date {
+  font-size: clamp(13px, 0.62vw, 16px);
+  color: var(--dim);
+}
+
+.stage-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* 主按钮：类名沿用 .launch-enter（ui-shot --enter / 冒烟都认），样式加 .stage 前缀压过 launch.css 的同名规则 */
+.stage .launch-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 30px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent, #2aa876);
+  color: #0b0d12;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stage .launch-enter:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 34px var(--accent-glow, rgba(42, 168, 118, 0.38));
+}
+.stage .launch-enter:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+.stage .launch-enter:focus-visible,
+.stage-resume:focus-visible {
+  outline: 2px solid var(--accent, #2aa876);
+  outline-offset: 2px;
+}
+
+.stage-resume {
+  height: 54px;
+  padding: 0 24px;
+  max-width: 460px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stage-resume:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* 小窗口时的「全屏」按钮（components/WindowButtons.tsx）：照原启动页给它同一副样子，放大一号 */
+.stage-actions .stage-fullscreen {
+  height: 50px;
+  padding: 0 20px;
+  border-color: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font-size: 14.5px;
+}
+.stage-actions .stage-fullscreen:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── 右侧玻璃栏：从上到下一条，宽约 38% ── */
+
+.stage-rail {
+  position: relative;
+  flex: 0 0 38%;
+  min-width: 340px;
+  max-width: 1024px;
+  border-radius: 18px;
+  border: 1px solid var(--g-line);
+  background: var(--g-rail-bg);
+  backdrop-filter: blur(26px) saturate(1.25);
+  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+  box-shadow: var(--g-shadow);
+  color: var(--g-text);
+  overflow: hidden;
+}
+.stage-rail-scroll {
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--g-scroll) transparent;
+}
+/* 学习小数据钉在玻璃栏底部当「栏脚」，空档收在它上面（屏矮装不下时 auto 归零，照常滚） */
+.stage-rail-scroll > .stage-sec:last-child {
+  margin-top: auto;
+}
+.stage-rail-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.stage-rail-scroll::-webkit-scrollbar-thumb {
+  background: var(--g-scroll);
+  border-radius: 999px;
+}
+.stage-rail-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 右栏里的一格（每日一题 / 知识卡 / 资讯 / 小数据） */
+.stage-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.stage-sec-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--g-dim);
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--g-line);
+}
+.stage-sec-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 400;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--g-faint);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.stage-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+.stage-dot-ok {
+  background: #3ba770;
+}
+.stage-dot-off {
+  background: var(--g-faint);
+}
+
+/* ── 每日一题 ── */
+
+.stage-quiz-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stage-chip {
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--g-chip);
+  border: 1px solid var(--g-line);
+  color: var(--g-dim);
+}
+.stage-chip-d3 {
+  /* 挑战题给一点点艳色描边，还是点缀的面积 */
+  border-color: color-mix(in srgb, var(--scene-vivid, var(--accent, #2aa876)) 55%, transparent);
+}
+.stage-quiz-stat {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--g-faint);
+  font-variant-numeric: tabular-nums;
+}
+.stage-quiz-stem {
+  font-size: clamp(14px, 0.62vw, 16px);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--g-text);
+}
+.stage-quiz-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.stage-quiz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--g-card);
+  border: 1px solid var(--g-line);
+  color: var(--g-text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stage-quiz-opt:hover {
+  background: var(--g-card-hover);
+}
+.stage-quiz-opt:focus-visible {
+  outline: 2px solid var(--accent, #2aa876);
+  outline-offset: 1px;
+}
+.stage-quiz-opt .stage-opt-letter {
+  flex: none;
+  margin-top: 1px;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--g-line);
+  border-radius: 6px;
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 10.5px;
+  color: var(--g-faint);
+}
+.stage-opt-text {
+  min-width: 0;
+}
+.stage-quiz-opt.is-ok {
+  border-color: rgba(61, 167, 112, 0.6);
+  border-color: color-mix(in srgb, var(--ok, #3ba770) 62%, transparent);
+  background: rgba(61, 167, 112, 0.14);
+  background: color-mix(in srgb, var(--ok, #3ba770) 14%, transparent);
+}
+.stage-quiz-opt.is-no {
+  border-color: rgba(214, 88, 92, 0.55);
+  border-color: color-mix(in srgb, var(--danger, #d6585c) 60%, transparent);
+  background: rgba(214, 88, 92, 0.12);
+  background: color-mix(in srgb, var(--danger, #d6585c) 12%, transparent);
+}
+.stage-quiz-opt.is-dim {
+  opacity: 0.5;
+}
+.stage-quiz-opts.is-answered .stage-quiz-opt {
+  cursor: default;
+}
+.stage-quiz-explain {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--g-dim);
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--g-card);
+  border-left: 2px solid rgba(214, 88, 92, 0.7);
+  border-left-color: color-mix(in srgb, var(--danger, #d6585c) 70%, transparent);
+}
+.stage-quiz-explain.is-ok {
+  border-left-color: rgba(61, 167, 112, 0.8);
+  border-left-color: color-mix(in srgb, var(--ok, #3ba770) 80%, transparent);
+}
+.stage-quiz-explain strong {
+  color: var(--g-text);
+  margin-right: 4px;
+}
+.stage-quiz-foot {
+  display: flex;
+}
+.stage-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: none;
+  border: 1px solid var(--g-line);
+  color: var(--g-dim);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stage-ghost:hover {
+  color: var(--g-text);
+  background: var(--g-card);
+}
+
+/* ── 今日知识卡 ── */
+
+.stage-tip {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.stage-tip-ic {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--g-text);
+  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--scene-accent, var(--accent, #2aa876)) 16%, transparent);
+}
+.stage-tip-main {
+  min-width: 0;
+}
+.stage-tip-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.stage-tip-detail {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--g-dim);
+}
+.stage-tip-foot {
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--g-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── AI 资讯 ── */
+
+.stage-news-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stage-news-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--g-text);
+  transition: background 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stage-news-item:hover {
+  background: var(--g-card);
+}
+.stage-news-t {
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stage-news-m {
+  font-size: 10.5px;
+  color: var(--g-faint);
+}
+.stage-news-empty {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--g-dim);
+}
+.stage-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 2px 0;
+}
+.stage-skel i {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--g-card);
+}
+
+/* ── 学习小数据 ── */
+
+.stage-stats-row {
+  display: flex;
+  gap: 10px;
+}
+.stage-stat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--g-card);
+  border: 1px solid var(--g-line);
+}
+.stage-stat-n {
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-text);
+}
+.stage-stat-l {
+  font-size: 11px;
+  color: var(--g-dim);
+}
+.stage-stats-empty {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--g-dim);
+}
+
+/* ── 底部功能卡片架 ──
+   玻璃壳（.stage-shelf-glass）整条铺在底下；里面的卡片横向滚，
+   右端留出约 448px 不放卡片——那是播放条的位置（fixed 右下 32px，约 392 宽）。 */
+
+.stage-shelf-wrap {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  padding: 14px 28px 24px;
+}
+.stage-shelf-glass {
+  border-radius: 18px;
+  border: 1px solid var(--g-line);
+  background: var(--g-rail-bg);
+  backdrop-filter: blur(26px) saturate(1.25);
+  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+  box-shadow: var(--g-shadow);
+  color: var(--g-text);
+  padding: 8px 16px 10px;
+}
+.stage-shelf-hint {
+  font-size: 12px;
+  color: var(--g-dim);
+  padding: 4px 2px;
+}
+.stage-shelf-scroll {
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* 右端收窄 448px（不用 padding：滚到最左时 padding 挡不住卡片钻到播放条底下，margin 才是收窄视口） */
+  margin-right: 448px;
+  padding: 4px 4px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--g-scroll) transparent;
+}
+.stage-shelf-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+.stage-shelf-scroll::-webkit-scrollbar-thumb {
+  background: var(--g-scroll);
+  border-radius: 999px;
+}
+.stage-shelf-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.stage-seg {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.stage-seg + .stage-seg {
+  border-left: 1px solid var(--g-line);
+  padding-left: 22px;
+}
+.stage-seg-name {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--g-dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-seg-name::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--scene-vivid, var(--accent, #2aa876)) 80%, transparent);
+}
+.stage-seg-cards {
+  display: flex;
+  gap: 10px;
+}
+.stage-seg:last-child > .stage-seg-cards {
+  padding-right: 2px;
+}
+.stage-shelf-note {
+  /* flex:none：它跟在卡片段后面，别让同行把它的宽度挤没了（挤没了文字会竖着排，把整条架子撑高） */
+  flex: none;
+  align-self: center;
+  max-width: 36em;
+  margin: 0;
+  padding: 0 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--g-dim);
+}
+
+/* 功能卡片（例程卡片和功能卡片同一个样子） */
+.stage-card {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 218px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--g-card);
+  border: 1px solid var(--g-line);
+  color: var(--g-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stage-card:hover {
+  background: var(--g-card-hover);
+  border-color: rgba(255, 255, 255, 0.24);
+  border-color: color-mix(in srgb, var(--scene-accent, var(--accent, #2aa876)) 40%, transparent);
+  transform: translateY(-2px);
+}
+.stage-card:active {
+  transform: translateY(0);
+}
+.stage-card:focus-visible {
+  outline: 2px solid var(--accent, #2aa876);
+  outline-offset: 1px;
+}
+.stage-card:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.stage-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-right: 46px; /* 给右上角的角标留地方 */
+}
+.stage-card-ic {
+  flex: none;
+  display: flex;
+  color: var(--scene-accent, var(--accent, #2aa876));
+  opacity: 0.9;
+}
+.stage-card-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stage-card-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--g-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 36px;
+}
+.stage-card-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--g-chip);
+  border: 1px solid var(--g-line);
+  color: var(--g-text);
+}
+
+/* ── 窄窗口 / 矮窗口的让位 ── */
+
+@media (max-width: 1560px) {
+  .stage-body {
+    gap: 16px;
+    padding: 52px 22px 0;
+  }
+  .stage-rail {
+    flex-basis: 42%;
+    min-width: 320px;
+  }
+  .stage-shelf-wrap {
+    padding: 12px 22px 20px;
+  }
+  .stage-shelf-scroll {
+    margin-right: 440px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .stage-body {
+    flex-direction: column;
+    padding-top: 50px;
+    gap: 14px;
+  }
+  .stage-hero {
+    flex: none;
+    gap: 10px;
+    padding-bottom: 0;
+  }
+  .stage-rail {
+    flex: 1 1 auto;
+    max-width: none;
+    min-width: 0;
+  }
+  .stage-quote {
+    display: none; /* 竖着摆的时候先收起哲理那句，标题区让给时钟和按钮（右栏还有每日一题在） */
+  }
+}
+
+@media (max-height: 820px) {
+  .stage-hero {
+    gap: 10px;
+  }
+  .stage-title {
+    font-size: clamp(38px, 7vh, 76px);
+  }
+  .stage-time {
+    font-size: clamp(30px, 5.4vh, 48px);
+  }
+  .stage .launch-enter,
+  .stage-resume {
+    height: 48px;
+  }
+  .stage-actions .stage-fullscreen {
+    height: 44px;
+  }
+  .stage-quote {
+    display: none;
+  }
+}
+
+/* ── 动效：标题 → 右栏 → 底架 三拍淡入上移（各差 80ms），只动 transform / opacity ── */
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes stage-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes stage-sweep {
+  from {
+    transform: translateX(-56px);
+  }
+  to {
+    transform: translateX(136px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage-top,
+  .stage-hero,
+  .stage-rail,
+  .stage-shelf-wrap {
+    animation: stage-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+  .stage-bg.is-ready img {
+    animation: stage-kenburns 30s ease-in-out infinite alternate;
+  }
+  .stage-loader i {
+    animation: stage-sweep 1.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 不放大、不入场，光带停成一条静止的微光线 */
+  .stage-loader i {
+    transform: translateX(40px);
+    opacity: 0.6;
+  }
+}

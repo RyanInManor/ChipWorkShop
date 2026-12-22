@@ -1,0 +1,11 @@
+{
+  "name": "@sncc/mcs51",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "SNCC 的 8051/8052 内核仿真器（指令 + 定时器 + 串口 + 中断）",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

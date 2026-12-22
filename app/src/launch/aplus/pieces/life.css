@@ -1,0 +1,24 @@
+/* A+ life 块（layer 插槽）：微粒层 canvas + 背景视差。整层不接鼠标。 */
+
+.ap-life-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ap-life-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* 鼠标视差：写的是 <img> 的独立 translate 属性——launch.css 里 40 秒 kenburns 动的是 transform，
+   两个属性叠加合成、互不打架，40 秒 1.00→1.06 的极慢放大原样保留；暗纱的 600ms 淡入
+   （opacity 过渡挂在父元素 .launch-bg 上）也不受影响。只在 A+ 页面生效，初值 0
+   （视差开着时 JS 每帧往这上面写内联值；piece 被关掉 / 减少动态时 JS 不会动它，就是 0）。 */
+.launch.aplus .launch-bg img {
+  translate: 0 0;
+}

@@ -1,0 +1,142 @@
+/* 趣味功能 · 开机自检（fun-boot）。只在启动页出现，全部类名 fun-boot 前缀 */
+
+.fun-boot-host {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60; /* 启动页顶栏 z-index 之上一点，但低于对话框类的浮层 */
+  font-family: inherit;
+}
+
+.fun-boot {
+  position: absolute;
+  top: 84px;
+  right: 56px;
+  pointer-events: auto;
+  min-width: 148px;
+  padding: 10px 14px 11px;
+  border-radius: 10px;
+  background: rgba(12, 16, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #d6dde6;
+  font-size: 12px;
+  line-height: 1.5;
+  transition: opacity 700ms ease;
+}
+
+/* 打完以后压暗留在角落；鼠标扫过再亮起来 */
+.fun-boot.fun-boot-done {
+  opacity: 0.58;
+}
+.fun-boot.fun-boot-done:hover {
+  opacity: 1;
+}
+
+.fun-boot-title {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(214, 221, 230, 0.55);
+  margin-bottom: 6px;
+}
+
+.fun-boot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fun-boot-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fun-boot-label {
+  position: relative;
+  min-width: 60px; /* 五行标签宽窄不一，先占住，打字时状态区的位置不跳 */
+  color: rgba(230, 236, 243, 0.92);
+}
+
+/* 打字中的小光标 */
+.fun-boot-caret {
+  display: inline-block;
+  width: 1px;
+  height: 11px;
+  margin-left: 1px;
+  vertical-align: -2px;
+  background: #9fd3ff;
+  animation: fun-boot-blink 0.8s steps(2, start) infinite;
+}
+@keyframes fun-boot-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.fun-boot-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(214, 221, 230, 0.82);
+  transition: opacity 240ms ease;
+}
+
+.fun-boot-mark {
+  color: #7ddc8f;
+  animation: fun-boot-pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.fun-boot-mark-miss {
+  color: #e0a24b;
+}
+@keyframes fun-boot-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* 「检查中…」的三个小点 */
+.fun-boot-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+.fun-boot-dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(214, 221, 230, 0.5);
+  animation: fun-boot-dots 1.1s ease-in-out infinite;
+}
+.fun-boot-dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.fun-boot-dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes fun-boot-dots {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fun-boot-caret,
+  .fun-boot-dots i {
+    animation: none;
+  }
+  .fun-boot-mark {
+    animation: none;
+  }
+}

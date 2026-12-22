@@ -1,0 +1,30 @@
+{
+  "name": "sncc",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "SNCC 单片机仿真工作台（本机软件：写代码、搭电路、仿真、下载 HEX、烧录）",
+  "type": "module",
+  "workspaces": ["packages/*", "service", "app"],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p app/tsconfig.json --noEmit",
+    "build": "node scripts/build.mjs",
+    "start": "node service/dist/main.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.52.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

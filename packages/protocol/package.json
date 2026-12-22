@@ -1,0 +1,11 @@
+{
+  "name": "@sncc/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "SNCC 界面 ↔ 本机服务之间收发的数据形状",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

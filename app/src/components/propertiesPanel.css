@@ -1,0 +1,308 @@
+/* 属性面板（元件参数）的样式。
+   这里用同名选择器覆盖 app/src/styles.css「属性面板」段的旧规则（.props / .props-body / .kv /
+   .unit / .desc / .pin-table……）——本文件在 styles.css 之后加载，同优先级时以这里为准；
+   主会话之后可以把 styles.css 里的旧段落删掉。
+   颜色一律用 styles.css 的变量，不写死新颜色；动效统一 160ms cubic-bezier(.2,.7,.2,1)。 */
+
+/* ───────── 面板骨架：标题 / 滚动区 / 底部操作条 ───────── */
+
+.props {
+  flex: 1 1 0;
+}
+.props-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  padding: 12px 12px 8px;
+}
+.pp-typedim {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+}
+.props-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 2px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pp-foot {
+  flex: none;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--panel-border);
+}
+.pp-foot .btn {
+  width: 100%;
+}
+.pp-foot .btn + .btn {
+  margin-top: 6px;
+}
+
+/* ───────── 卡片 ───────── */
+
+.pp-card {
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-theme='light'] .pp-card {
+  background: rgba(0, 0, 0, 0.025);
+}
+.pp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* 卡片标题：辅助小标签，11px + 字距 */
+.pp-card-title {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+}
+.pp-extra {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.pp-multi {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 翻转按钮：并排两个小按钮（左右 / 上下镜像） */
+.pp-flip {
+  display: flex;
+  gap: 6px;
+}
+.pp-flip .btn {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ───────── 行：label + 控件 ───────── */
+
+.kv {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  min-height: 30px;
+}
+.kv > span:first-child {
+  color: var(--dim);
+}
+.kv b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.props-body .input {
+  height: 30px;
+  padding: 0 8px;
+  width: 100%;
+  font-size: 14px;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* 悬停提示里的说明文字（灰色小字） */
+.pp-help {
+  font-size: 11px;
+  color: var(--dim);
+  line-height: 1.5;
+  margin: -4px 0 0 72px;
+}
+/* 数字参数的错误提示：占满整行（kv 是两列网格） */
+.pp-err {
+  grid-column: 1 / -1;
+  color: var(--danger);
+  font-size: 11px;
+  margin: -2px 0 0 72px;
+}
+/* 超出范围的输入框：红描边（本文件加载在后面，压过 .input:focus 的强调色） */
+.props-body .pp-num-bad,
+.props-body .pp-num-bad:focus {
+  border-color: var(--danger);
+}
+/* 连线体检的话（app/src/wiring）：画布上这个元件 / 这根线发红光的原因，左边一竖红条和画布的红光对上 */
+.pp-warn {
+  margin: 0;
+  padding: 5px 8px;
+  border-left: 2px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+  background: rgba(229, 72, 77, 0.12);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.pp-check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  justify-self: start;
+}
+.unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* 数字输入框在 .unit 里占满剩余宽度，把单位让出来 */
+.unit .input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+.unit i {
+  font-style: normal;
+  color: var(--dim);
+  font-size: 12px;
+  flex: none;
+  font-family: var(--font-mono);
+}
+.desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.5;
+}
+
+/* ───────── 引脚表 ───────── */
+
+.pin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+.pin-table th {
+  text-align: left;
+  color: var(--dim);
+  font-weight: 500;
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+.pin-table td,
+.pin-table th {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.pin-table tr:last-child td {
+  border-bottom: none;
+}
+.pin-table th:nth-child(n + 3),
+.pin-table td:nth-child(n + 3) {
+  text-align: right;
+  white-space: nowrap;
+}
+.pp-pin-name {
+  color: var(--text);
+}
+.pp-pin-net {
+  color: var(--dim);
+}
+.pin-table .hi {
+  color: var(--accent);
+  font-weight: 700;
+}
+.pin-table .lo {
+  color: var(--dim);
+}
+
+/* ───────── 运行情况 ───────── */
+
+.pp-idle {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.pp-run {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  min-width: 0;
+}
+.pp-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--dim);
+  transform: translateY(0.5px);
+}
+.pp-run-on .pp-dot {
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
+}
+.pp-run-warn .pp-dot {
+  background: var(--warn);
+}
+.pp-run-err .pp-dot {
+  background: var(--danger);
+  box-shadow: 0 0 6px var(--danger);
+}
+.pp-run-warn {
+  color: var(--warn);
+}
+.pp-run-err {
+  color: var(--danger);
+}
+
+/* 连线两端的名字 */
+.pp-wire-end {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .props-body .input,
+  .pp-card {
+    transition: none;
+  }
+}
+
+/* ───────── 空态（没选中元件）收短：把高度让给上面的元件库 ─────────
+   空态只有几张只读卡，按内容占高（可被压缩），不再固定抢 1:1 的一半高度；
+   屏幕矮于 860px（1366×768 机房屏、1100×700 最小窗口）时，
+   晶振频率 / 存储模式两行和底部引导文字也收起——这两行顶栏下拉里本来就有（L1 布局）。
+   组件侧对应改动：PropertiesPanel.tsx 空态分支加了 .props-idle / .pp-idle-extra / .pp-idle-hint */
+.props.props-idle {
+  flex: 0 1 auto;
+}
+.props.props-idle .props-body {
+  flex: 0 1 auto;
+}
+.props.props-idle .kv {
+  min-height: 26px;
+}
+@media (max-height: 860px) {
+  .props.props-idle .pp-idle-extra,
+  .props.props-idle .pp-idle-hint {
+    display: none;
+  }
+}
+/* 最小窗口（≤700 高，如 1100×640）：空态面板只剩「元件参数」标题条（R2 体检 A1）。
+   空态里只有几张只读卡（画布信息）和一句引导，这些信息顶栏下拉里都有；
+   选中元件后的参数面板不受这条影响（props-body 在 .props-idle 里才收）。 */
+@media (max-height: 700px) {
+  .props.props-idle .props-body {
+    display: none;
+  }
+}

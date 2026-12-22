@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta name="description" content="芯工坊 SNCC 单片机仿真平台：写代码、搭电路、仿真，烧进真板子" />
+    <title>芯工坊 SNCC · 单片机仿真平台</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' rx='7' fill='%232aa876'/%3E%3Cpath d='M10 20V12h4a2 2 0 0 1 0 4h-4m6 4v-8' stroke='%230b0d12' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0b0d12;
+        color: #e9e7e1;
+        font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      }
+
+      /* 启动画面（界面脚本加载期间的底）：深色底 + 名字 + 来回扫的细光带——作者 12-17 挑的「极简光带」。
+         ★标记之间的这一段和 desktop/SnccWindow.cs 里 SplashHtml() 的是同一副样子，两处必须一致
+         （app/tests/splashMatch.test.ts 会逐项比）：窗口程序先显示它自己那份，后台服务起来后才切到这个页面；
+         以前两份长得不一样，零点三秒、一秒半各跳一回。光带的位置按墙上时钟对齐（下面那段小脚本），换文档也不跳。 */
+      /* @sncc-splash:start */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #101316;
+        color: #e9e7e1;
+        font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+        user-select: none;
+        cursor: default;
+      }
+      #splash .wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #splash .name {
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.32em;
+        text-indent: 0.32em;
+        line-height: 1.2;
+      }
+      #splash .band {
+        position: relative;
+        margin-top: 26px;
+        width: 180px;
+        height: 2px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      #splash .band::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -40%;
+        width: 40%;
+        height: 100%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, transparent, rgba(42, 168, 118, 0.9), transparent);
+        animation: sncc-sweep 1.3s ease-in-out infinite;
+        animation-delay: var(--sncc-t0, 0ms);
+      }
+      #splash .sub {
+        margin-top: 20px;
+        font-size: 13px;
+        color: #b9bfc7;
+        letter-spacing: 0.1em;
+      }
+      @keyframes sncc-sweep {
+        0% {
+          left: -40%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash .band::after {
+          animation: none;
+          left: 30%;
+        }
+      }
+      /* @sncc-splash:end */
+
+      /* 界面挂载后由 App.tsx 加上 gone：淡出半秒再移除 */
+      #splash {
+        transition: opacity 0.5s ease;
+      }
+      #splash.gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+    <!-- @sncc-splash-phase:start -->
+    <script>
+      (function () {
+        // 光带每 1.3 秒扫一趟：让它的位置跟着墙上时钟走，从窗口程序那份启动画面换到这个页面时光带不跳回去
+        document.documentElement.style.setProperty('--sncc-t0', -(Date.now() % 1300) + 'ms');
+      })();
+    </script>
+    <!-- @sncc-splash-phase:end -->
+  </head>
+  <body>
+    <!-- @sncc-splash:start -->
+    <div id="splash" aria-hidden="true">
+      <div class="wrap">
+        <div class="name">芯工坊</div>
+        <div class="band"></div>
+        <div class="sub">正在启动……</div>
+      </div>
+    </div>
+    <!-- @sncc-splash:end -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

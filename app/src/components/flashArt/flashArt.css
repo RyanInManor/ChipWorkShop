@@ -1,0 +1,491 @@
+/*
+ * 烧录舱三件纯展示组件的样式：ChipArt（芯片灌光）/ CelebrateBurst（小庆祝光点）/ FlashSteps（步骤灯）。
+ *
+ * 颜色一律走 styles.css 的变量（--accent / --warn / --ok / --danger / --dim / --panel-* 等，
+ * 深浅两套主题都验过）；芯片本体的用料色和画布里那块 mcu 同源（packages/circuit 的 defs-basic.ts
+ * 本来就写死这套深灰 + 金属引脚，不随主题换），在这里收成组件局部变量 --ca-*。
+ * 动画全部在这里（CSS / SVG，不用 JS 定时器），prefers-reduced-motion 时降级成不动的清晰状态。
+ */
+
+/* ───────── ChipArt：本体用料（与电路画布的 mcu 同一家） ───────── */
+
+.chip-art {
+  /* 元件用料色（画布 mcu：深灰叠层本体 + 顶部高光 + 金属引脚） */
+  --ca-body: #3f444b;
+  --ca-body-edge: #2e3238;
+  --ca-notch-stroke: #565c66;
+  --ca-pin: #b6bcc4;
+  --ca-pin-edge: #6d737c;
+  --ca-print: #e3e6ea;
+  --ca-dot1: #8a8f96;
+  /* done 闪光 / 庆祝光点的暖白：老浏览器不支持 color-mix 就用前面那个兜底色 */
+  --ca-flash: #eaffef;
+  --ca-flash: color-mix(in srgb, var(--ok) 26%, #fff);
+
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chip-art-pin {
+  fill: var(--ca-pin);
+  stroke: var(--ca-pin-edge);
+  stroke-width: 1;
+}
+.chip-art-chip {
+  fill: var(--ca-body);
+  stroke: var(--ca-body-edge);
+  stroke-width: 1;
+}
+.chip-art-sheen {
+  fill: #fff;
+  opacity: 0.08;
+  stroke: none;
+}
+.chip-art-shade {
+  fill: #000;
+  opacity: 0.14;
+  stroke: none;
+}
+.chip-art-notch {
+  fill: var(--ca-body-edge);
+  stroke: var(--ca-notch-stroke);
+  stroke-width: 1;
+}
+.chip-art-dot1 {
+  fill: var(--ca-dot1);
+}
+.chip-art-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  fill: var(--ca-print);
+}
+
+/* prep：芯片暗着，外圈一圈细弧线慢转 */
+.chip-art-prep .chip-art-label,
+.chip-art-prep .chip-art-pin {
+  opacity: 0.55;
+}
+.chip-art-orbit {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 76 269.6;
+  opacity: 0.85;
+  animation: fa-orbit 3.2s linear infinite;
+}
+
+/* 内腔里的光：灌光（进度条）、扫描线、擦除流光、完成、失败 */
+.chip-art-glow {
+  stroke: none;
+}
+.chip-art-glow-run {
+  fill: var(--accent);
+  opacity: 0.16;
+}
+.chip-art-glow-wait {
+  fill: var(--warn);
+  opacity: 0.3;
+  animation: fa-breath 1.2s ease-in-out infinite alternate;
+}
+.chip-art-glow-done {
+  fill: var(--ok);
+  opacity: 0.5;
+}
+.chip-art-glow-fail {
+  fill: var(--danger);
+  opacity: 0.38;
+}
+.chip-art-fill {
+  fill: var(--accent);
+  opacity: 0.8;
+}
+.chip-art-scan {
+  fill: var(--ca-flash);
+  opacity: 0.55;
+  animation: fa-scan 2.8s linear infinite;
+}
+.chip-art-flow {
+  animation: fa-flow 1.8s ease-in-out infinite alternate;
+}
+.chip-art-donefill {
+  fill: var(--ok);
+  opacity: 0.4;
+}
+/* done：一次性闪光（约 420ms），闪完保持柔和的绿（opacity 停在 0，底下是 donefill） */
+.chip-art-flash {
+  fill: var(--ca-flash);
+  opacity: 0;
+  animation: fa-flash 0.42s ease-out forwards;
+}
+.chip-art-hurt {
+  fill: var(--danger);
+  opacity: 0.3;
+}
+/* wait：整块轻轻呼吸（幅度很小） */
+.chip-art-wait .chip-art-solid {
+  transform-origin: 60px 62px;
+  animation: fa-breathe 1.2s ease-in-out infinite alternate;
+}
+/* fail：一次性轻抖，不吓人 */
+.chip-art-fail .chip-art-body-g {
+  animation: fa-shake 0.38s ease-out 1;
+}
+
+/* noboard：虚线芯片影子 + USB 插头一闪一闪 */
+.chip-art-ghost rect,
+.chip-art-ghost path {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  opacity: 0.75;
+}
+.chip-art-plugghost {
+  animation: fa-blink 1.4s ease-in-out infinite;
+}
+.chip-art-plugghost rect,
+.chip-art-plugghost path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chip-art-plugghost .chip-art-plugghost-tongue {
+  fill: var(--accent);
+  stroke: none;
+}
+
+/* wait 的「插头 ⇄ 闪电」小图标：闪电拔出又插回来，箭头跟着亮一下 */
+.chip-art-hint-bg {
+  fill: var(--panel-solid);
+  opacity: 0.6;
+  stroke: var(--panel-border);
+  stroke-width: 1;
+}
+.chip-art-hint rect,
+.chip-art-hint path {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chip-art-hint .chip-art-hint-tongue {
+  fill: var(--warn);
+  stroke: none;
+}
+.chip-art-hint .chip-art-hint-bolt {
+  fill: var(--warn);
+  stroke: none;
+  animation: fa-bolt 2.2s ease-in-out infinite;
+}
+.chip-art-hint .chip-art-hint-plug {
+  transform-origin: 88px 7.5px;
+  animation: fa-plug 2.2s ease-in-out infinite;
+}
+.chip-art-hint .chip-art-hint-arrows {
+  opacity: 0.45;
+  animation: fa-arrows 2.2s ease-in-out infinite;
+}
+
+/* ───────── FlashSteps：步骤灯 ───────── */
+
+.fd-steps {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.fd-step {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--dim);
+  min-width: 0;
+}
+.fd-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dim);
+  background: transparent;
+  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+.fd-step[data-state='past'] .fd-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.fd-step[data-state='now'] {
+  color: var(--text);
+  font-weight: 600;
+}
+.fd-step[data-state='now'] .fd-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 8px 1px var(--accent-glow);
+  animation: fa-now-pulse 1.3s ease-in-out infinite alternate;
+}
+.fd-step[data-state='todo'] {
+  opacity: 0.8;
+}
+
+/* ───────── CelebrateBurst：小庆祝光点 ───────── */
+
+.celebrate-burst {
+  /* 暖白：浅色主题下从 --warn 调亮一档，两种主题都看得清 */
+  --cb-warm: #f0c36a;
+  --cb-warm: color-mix(in srgb, var(--warn) 62%, #fff);
+
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: visible;
+  pointer-events: none;
+}
+.cb-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 7px 1px var(--c);
+  opacity: 0;
+  transform: rotate(var(--a)) translateX(4px);
+  animation: cb-fly var(--d) cubic-bezier(0.16, 0.55, 0.35, 1) forwards;
+  animation-delay: var(--dl);
+}
+/* 隐形节拍：0.9s 后 animationend → 组件回调 onDone（不是 JS 定时器） */
+.cb-clock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0;
+  animation: cb-clock 0.9s linear forwards;
+  pointer-events: none;
+}
+
+/* ───────── 动画 ───────── */
+
+@keyframes fa-orbit {
+  to {
+    stroke-dashoffset: -345.6;
+  }
+}
+@keyframes fa-breath {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+@keyframes fa-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.014);
+  }
+}
+@keyframes fa-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(79.6px);
+  }
+}
+@keyframes fa-flow {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(64px);
+  }
+}
+@keyframes fa-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.18;
+  }
+}
+@keyframes fa-flash {
+  0% {
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes fa-shake {
+  0% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-1.6px);
+  }
+  38% {
+    transform: translateX(1.4px);
+  }
+  58% {
+    transform: translateX(-0.9px);
+  }
+  78% {
+    transform: translateX(0.5px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes fa-bolt {
+  0%,
+  32% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  44% {
+    transform: translateX(7px);
+    opacity: 0.15;
+  }
+  56% {
+    transform: translateX(7px);
+    opacity: 0.15;
+  }
+  72%,
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@keyframes fa-plug {
+  0%,
+  60% {
+    transform: translateX(0);
+  }
+  70% {
+    transform: translateX(2px);
+  }
+  82%,
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes fa-arrows {
+  0%,
+  30% {
+    opacity: 0.45;
+  }
+  44%,
+  56% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0.45;
+  }
+}
+@keyframes fa-now-pulse {
+  from {
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 0 8px 1px var(--accent-glow);
+  }
+  to {
+    box-shadow: 0 0 0 4px var(--accent-soft), 0 0 13px 2px var(--accent-glow);
+  }
+}
+@keyframes cb-fly {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(4px) scale(1);
+  }
+  14% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(var(--r)) scale(0.35);
+  }
+}
+@keyframes cb-clock {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* reduced-motion 下的节拍：变成一次轻微的透明度闪动，结束后照样回调 onDone */
+@keyframes cb-pulse {
+  0% {
+    opacity: 0.3;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.25;
+  }
+}
+
+/* ───────── prefers-reduced-motion：全降级成不动的清晰状态 ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-art-orbit,
+  .chip-art-glow-wait,
+  .chip-art-wait .chip-art-solid,
+  .chip-art-scan,
+  .chip-art-flow,
+  .chip-art-flash,
+  .chip-art-hint-plug,
+  .chip-art-hint-bolt,
+  .chip-art-hint-arrows,
+  .chip-art-plugghost,
+  .chip-art-fail .chip-art-body-g,
+  .fd-step[data-state='now'] .fd-dot,
+  .cb-dot {
+    animation: none;
+  }
+  /* 仍在半途的东西藏掉，静态状态本身就说明问题：灌光的进度、完成的绿、失败的暗红都还在 */
+  .chip-art-scan,
+  .chip-art-flow,
+  .chip-art-flash,
+  .cb-dot {
+    opacity: 0;
+  }
+  .chip-art-glow-wait {
+    opacity: 0.36;
+  }
+  .chip-art-plugghost {
+    opacity: 1;
+  }
+  /* 庆祝只闪一下（0.5s），结束后照样回调 onDone */
+  .cb-clock {
+    background: var(--accent);
+    animation: cb-pulse 0.5s ease-in-out forwards;
+  }
+}

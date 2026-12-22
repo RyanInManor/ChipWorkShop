@@ -1,0 +1,326 @@
+/* 帮助面板：深色玻璃面板里的「目录 + 正文」双栏，配色全走 styles.css 的变量 */
+
+/* 写成 .panel.help-panel：.panel 也是单个类名、设了 flex-direction: column，两条规则优先级相同，
+   打包后谁排在后面谁赢（实测 .panel 在后面）。多带一个类名才能稳稳改成左右两栏 */
+.panel.help-panel {
+  flex-direction: row;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+  transition: box-shadow 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.help-panel:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+
+/* ───────── 左栏：搜索 + 目录 ───────── */
+.help-side {
+  width: 240px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--panel-border);
+}
+.help-search {
+  padding: 12px 12px 8px;
+}
+.help-search .input {
+  width: 100%;
+}
+.help-search-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 2px 0;
+  font-size: 11px;
+  color: var(--dim);
+}
+.help-clear {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+  padding: 0;
+  font-size: 11px;
+  text-decoration: underline;
+}
+.help-clear:hover {
+  color: var(--text);
+}
+.help-toc {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 6px 8px;
+}
+.help-group-name {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+  padding: 10px 8px 3px;
+}
+.help-toc-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.help-toc-item:hover {
+  background: var(--hover);
+}
+.help-toc-item.on {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+.help-toc-title {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.help-toc-snippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 1px;
+}
+.help-side-foot {
+  padding: 8px 12px;
+  border-top: 1px solid var(--panel-border);
+  font-size: 11px;
+  color: var(--dim);
+}
+
+/* ───────── 右栏：正文 ───────── */
+.help-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 28px 32px;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.help-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.help-h {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 20px 0 6px;
+}
+.help-p {
+  margin: 6px 0;
+  max-width: 56em;
+}
+.help-icode {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--input-bg);
+  border-radius: 5px;
+  padding: 0 5px;
+}
+.help-body mark,
+.help-toc mark {
+  background: var(--accent-soft);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* 代码块 */
+.help-code {
+  position: relative;
+  margin: 10px 0 14px;
+  max-width: 56em;
+}
+.help-code pre {
+  margin: 0;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow: auto;
+}
+.help-code code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre;
+}
+.help-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-solid);
+  color: var(--dim);
+  border-radius: 7px;
+  padding: 2px 9px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.help-copy:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+/* 步骤 */
+.help-steps {
+  margin: 6px 0 12px;
+  padding-left: 22px;
+  max-width: 56em;
+}
+.help-steps li {
+  margin: 4px 0;
+}
+.help-steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* 提示条：小窍门 / 注意 */
+.help-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 10px 0;
+  max-width: 56em;
+  font-size: 12.5px;
+}
+.help-note.tip {
+  background: var(--accent-soft);
+}
+.help-note.warn {
+  background: rgba(224, 165, 45, 0.14);
+}
+.help-note-tag {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  margin-top: 1px;
+}
+.help-note.tip .help-note-tag {
+  background: var(--accent);
+  color: #fff;
+}
+/* 浅色下强调色底（跟风景走，偏亮）配白字只有 3.5:1（Q37 F1），翻成深字——和 .chip.on 同一套校法 */
+[data-theme='light'] .help-note.tip .help-note-tag {
+  color: #0b0d12;
+}
+.help-note.warn .help-note-tag {
+  background: var(--warn);
+  color: #222;
+}
+
+/* 表格 */
+.help-table-wrap {
+  overflow-x: auto;
+  margin: 10px 0 14px;
+  max-width: 56em;
+}
+.help-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12.5px;
+}
+.help-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.help-table th,
+.help-table td {
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--panel-border);
+  vertical-align: top;
+}
+.help-table tr:last-child td {
+  border-bottom: 0;
+}
+.help-table td:first-child {
+  white-space: nowrap;
+}
+
+/* 快捷键表 */
+.help-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 14px;
+}
+.help-key-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 0;
+}
+.help-kbd-group {
+  flex: none;
+  display: inline-flex;
+  gap: 4px;
+  min-width: 130px;
+}
+.help-key-desc {
+  color: var(--text);
+}
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--panel-border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 1px 7px;
+  min-width: 22px;
+  text-align: center;
+}
+
+/* 正文底部的上一节 / 下一节 */
+.help-nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 12px;
+  border-top: 1px solid var(--panel-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-panel,
+  .help-toc-item,
+  .help-copy {
+    transition: none;
+  }
+}
+
+/* 面板窄的时候目录收成 200px */
+@media (max-width: 1000px) {
+  .help-side {
+    width: 200px;
+  }
+  .help-body {
+    padding: 16px 16px 28px;
+  }
+}

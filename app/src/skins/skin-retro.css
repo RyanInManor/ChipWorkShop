@@ -1,0 +1,1064 @@
+/* ============================================================
+   皮肤「复古实验室」（skin-retro）
+   一台 8051 年代的老仪器，但好用是现代的：
+   深棕石墨机壳 + 磷光绿显示屏 + 琥珀色丝印与指示灯，画布是米黄坐标纸。
+   只写样式，不改结构 / 文字 / 交互；所有规则都挂在 html[data-skin='retro'] 下。
+   ============================================================ */
+
+/* ───────── 0. 整机配色（变量） ───────── */
+
+html[data-skin='retro'] {
+  color-scheme: dark;
+  /* 强调色 = 面板琥珀（旋钮 / 主按钮 / 选中）。
+     !important：App.tsx 会把风景取色写成 html 上的内联 --accent，内联样式压过普通规则，
+     皮肤必须把它钉回自己的琥珀（--panel-alpha 不钉，设置里的透明度滑块还要用） */
+  --accent: #e2a33d !important;
+  --accent-soft: rgba(226, 163, 61, 0.16) !important;
+  --accent-glow: rgba(226, 163, 61, 0.35) !important;
+  --warn: #e0a52d;
+  --danger: #e5484d;
+  /* 磷光绿：串口屏 / 运行状态 */
+  --ok: #46b96f;
+  /* 皮肤自用色（别的地方引用不到，就地写也行，放在这里方便统一调） */
+  --rx-text: #e8e1d0;
+  --rx-dim: #ab9f86;
+  --rx-silkscreen: #cfbf95;
+  --rx-amber: #f2b856;
+  --rx-phos: #96e3a1;
+  --rx-phos-dim: #6a9c73;
+  --rx-screen: #0c110a;
+  --rx-panel-alpha-color: 43, 38, 30;
+  --panel-alpha: 0.92;
+  --panel: rgba(var(--rx-panel-alpha-color), var(--panel-alpha));
+  --panel-solid: #241f17;
+  --panel-border: rgba(216, 198, 160, 0.16);
+  --popover-bg: #221d14;
+  --popover-text: var(--rx-text);
+  --popover-border: rgba(216, 198, 160, 0.24);
+  --hover: rgba(255, 226, 170, 0.09);
+  --input-bg: rgba(0, 0, 0, 0.3);
+  --radius: 6px;
+}
+
+/* 浅色主题：同一台机器的「日光版」——米色机壳、深棕丝印；屏幕（串口 / 编辑器）仍是暗的，像嵌在面板里的显示器。
+   --rx-* 那组是「机器暗色件」自己的色（屏幕、丝印、指示灯），深浅主题共用，不随主题翻 */
+html[data-skin='retro'][data-theme='light'] {
+  color-scheme: light;
+  --accent: #b07f1e !important;
+  --accent-soft: rgba(176, 127, 30, 0.16) !important;
+  --accent-glow: rgba(176, 127, 30, 0.3) !important;
+  --ok: #2e8f57;
+  --rx-panel-alpha-color: 240, 233, 216;
+  --panel: rgba(var(--rx-panel-alpha-color), calc(var(--panel-alpha) * 1.05));
+  --panel-solid: #f1ebda;
+  --panel-border: rgba(84, 68, 38, 0.24);
+  --popover-bg: #f3eddc;
+  --popover-text: #2a2315;
+  --popover-border: rgba(84, 68, 38, 0.26);
+  --hover: rgba(84, 62, 22, 0.08);
+  --input-bg: rgba(84, 62, 22, 0.08);
+}
+
+/* ───────── 1. 机壳本体（工作台底） ─────────
+   风景照片收起来：老仪器的门板里没有山水画。细拉丝极轻，只给一点点金属方向感。 */
+
+html[data-skin='retro'] body {
+  background-color: #2b2721;
+  background-image:
+    radial-gradient(130% 100% at 50% 0%, rgba(255, 232, 190, 0.05), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 244, 214, 0.013) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #2e2a23, #26221c 55%, #1f1b15);
+}
+html[data-skin='retro'] .scenery-bg,
+html[data-skin='retro'] .scenery-veil {
+  display: none;
+}
+html[data-skin='retro'][data-theme='light'] body {
+  background-color: #cfc7b4;
+  background-image:
+    radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 250, 0.5), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(90, 70, 40, 0.02) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #d8d1c0, #c9c1ad 70%, #beb49e);
+}
+
+/* ───────── 2. 面板 = 机壳上的模块板 ───────── */
+
+html[data-skin='retro'] .panel {
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(180deg, rgba(255, 236, 200, 0.04), rgba(0, 0, 0, 0.1) 80%),
+    repeating-linear-gradient(90deg, rgba(255, 244, 214, 0.012) 0 1px, transparent 1px 3px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.07),
+    inset 0 0 0 1px rgba(216, 198, 160, 0.05),
+    0 10px 26px rgba(0, 0, 0, 0.36);
+}
+html[data-skin='retro'][data-theme='light'] .panel {
+  border-color: rgba(84, 68, 38, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 250, 0.7),
+    0 8px 20px rgba(60, 45, 20, 0.18);
+}
+
+/* 顶栏 = 仪器的面板额头：略亮一层，底下压一条沟槽 */
+html[data-skin='retro'] .panel.topbar {
+  background-image:
+    linear-gradient(180deg, rgba(255, 236, 200, 0.06), rgba(0, 0, 0, 0.16)),
+    repeating-linear-gradient(90deg, rgba(255, 244, 214, 0.012) 0 1px, transparent 1px 3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.08),
+    inset 0 -7px 10px -8px rgba(0, 0, 0, 0.6),
+    0 10px 26px rgba(0, 0, 0, 0.36);
+}
+html[data-skin='retro'][data-theme='light'] .panel.topbar {
+  background-image: linear-gradient(180deg, rgba(255, 255, 250, 0.6), rgba(120, 96, 50, 0.06));
+  box-shadow: inset 0 -6px 10px -8px rgba(60, 45, 20, 0.35), 0 8px 20px rgba(60, 45, 20, 0.16);
+}
+
+/* 丝印标题：加宽字距的小铭牌 + 一颗指示灯 */
+html[data-skin='retro'] .panel-title {
+  position: relative;
+  padding-left: 24px;
+  color: var(--rx-silkscreen);
+  letter-spacing: 0.14em;
+}
+html[data-skin='retro'] .panel-title::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 7px var(--accent-glow), inset 0 0 1.5px rgba(255, 255, 255, 0.55);
+  opacity: 0.9;
+}
+/* 没有面板标题的模块（编辑器 / 底栏标签行）靠自己的分隔线即可，不硬塞灯 */
+
+/* 通用小字标签 = 丝印 */
+html[data-skin='retro'] .pop-title,
+html[data-skin='retro'] .plib-cat,
+html[data-skin='retro'] .bp-tools-label,
+html[data-skin='retro'] .dp-lab-label,
+html[data-skin='retro'] .ed-menu-label,
+html[data-skin='retro'] .bp-hist-head,
+html[data-skin='retro'] .launch-brand,
+html[data-skin='retro'] .launch-kicker {
+  color: var(--rx-silkscreen);
+  letter-spacing: 0.16em;
+}
+
+/* ───────── 3. 按钮 / 输入框：旋钮与按键 ───────── */
+
+html[data-skin='retro'] .btn {
+  border-radius: 4px;
+  border-color: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.08);
+  transition: background 0.15s, box-shadow 0.15s, transform 0.05s;
+}
+html[data-skin='retro'][data-theme='light'] .btn {
+  border-color: rgba(84, 68, 38, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 250, 0.6);
+}
+html[data-skin='retro'] .btn:hover {
+  border-color: rgba(226, 163, 61, 0.5);
+}
+html[data-skin='retro'] .btn:active {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+  transform: translateY(1px);
+}
+/* 主按钮 = 大颗实体按键：琥珀键帽，按下去有行程 */
+html[data-skin='retro'] .btn.primary {
+  background: linear-gradient(180deg, #f0b458, #d5952f 60%, #c4882a);
+  border-color: #7d5a17;
+  color: #241a06;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+}
+html[data-skin='retro'] .btn.primary:hover {
+  filter: brightness(1.06);
+}
+html[data-skin='retro'] .btn.primary:active {
+  box-shadow: inset 0 3px 6px rgba(60, 35, 0, 0.4);
+}
+
+html[data-skin='retro'] .input,
+html[data-skin='retro'] .pj-input {
+  border-radius: 4px;
+  background: var(--input-bg);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+html[data-skin='retro'][data-theme='light'] .input,
+html[data-skin='retro'][data-theme='light'] .pj-input {
+  box-shadow: inset 0 1px 3px rgba(84, 62, 22, 0.15);
+}
+html[data-skin='retro'] .input:focus {
+  border-color: var(--accent);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--accent-soft);
+}
+
+/* 顶栏图标键（帮助 / 主题 / 设置） */
+html[data-skin='retro'] .tool-btn {
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.08);
+}
+html[data-skin='retro'] .tool-btn.on {
+  color: var(--rx-amber);
+  border-color: rgba(226, 163, 61, 0.5);
+}
+
+/* 顶栏版本小牌 = 铭牌 */
+html[data-skin='retro'] .toolchip {
+  font-family: var(--font-mono);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--rx-silkscreen);
+  letter-spacing: 0.06em;
+}
+html[data-skin='retro'] .toolchip.warn {
+  color: var(--rx-amber);
+  border-color: rgba(226, 163, 61, 0.55);
+}
+
+/* 左上角标 = 芯片顶印 */
+html[data-skin='retro'] .brand {
+  border-radius: 4px;
+}
+html[data-skin='retro'] .brand b {
+  letter-spacing: 0.12em;
+}
+html[data-skin='retro'] .logo {
+  position: relative;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #201b14, #0e0c08);
+  color: var(--rx-amber);
+  box-shadow: inset 0 0 0 1px rgba(226, 163, 61, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+/* 芯片两侧的引脚 */
+html[data-skin='retro'] .logo::before,
+html[data-skin='retro'] .logo::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  background: repeating-linear-gradient(180deg, #b3a685 0 3px, transparent 3px 7px);
+  opacity: 0.8;
+}
+html[data-skin='retro'] .logo::before {
+  left: -4px;
+}
+html[data-skin='retro'] .logo::after {
+  right: -4px;
+}
+
+/* ───────── 4. 数码管风的数字 ─────────
+   时钟 / 缩放 / 行列 / 百分比 / 字节数这类现成数字：等宽 + 宽字距 + 一点辉光，像七段管。 */
+
+html[data-skin='retro'] .launch-time,
+html[data-skin='retro'] .ed-pos,
+html[data-skin='retro'] .canvas-zoom,
+html[data-skin='retro'] .bp-pct,
+html[data-skin='retro'] .pd-time,
+html[data-skin='retro'] .pop-slider-value,
+html[data-skin='retro'] .dbg-port-hex b,
+html[data-skin='retro'] .dbg-ram-addr {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+}
+
+/* ───────── 5. 元件库 = 零件抽屉 ───────── */
+
+html[data-skin='retro'] .plib-card {
+  border-radius: 5px;
+  padding-bottom: 12px;
+  background-image: linear-gradient(180deg, rgba(255, 236, 200, 0.04), rgba(0, 0, 0, 0.14));
+}
+html[data-skin='retro'] .plib-card:hover,
+html[data-skin='retro'] .plib-card:focus-visible {
+  background-color: var(--accent-soft);
+  border-color: rgba(226, 163, 61, 0.55);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+/* 抽屉把手：卡片底部的一条小拉手 */
+html[data-skin='retro'] .plib-card::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 26px;
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: rgba(216, 198, 160, 0.24);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+/* 零件窗：纸上开的一格展示窗 */
+html[data-skin='retro'] .plib-thumb {
+  border-radius: 4px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+html[data-skin='retro'] .plib-name {
+  letter-spacing: 0.03em;
+}
+
+/* ───────── 6. 画布 = 米黄坐标纸 ───────── */
+
+html[data-skin='retro'] .canvas-wrap {
+  background: #f1e9d2;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 250, 0.5),
+    inset 0 0 34px rgba(120, 90, 40, 0.1),
+    0 10px 26px rgba(0, 0, 0, 0.36);
+}
+html[data-skin='retro'] .canvas {
+  /* 坐标纸：细格 20px + 粗格 100px，浅棕色墨线 */
+  background-image:
+    linear-gradient(rgba(133, 104, 56, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(133, 104, 56, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(133, 104, 56, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(133, 104, 56, 0.16) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+}
+/* 图纸上的仪器小件：深色铭牌压在纸上 */
+html[data-skin='retro'] .canvas-stats {
+  border-radius: 4px;
+  background: rgba(28, 24, 17, 0.92);
+  border: 1px solid rgba(216, 198, 160, 0.22);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: #d8cba6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+html[data-skin='retro'] .canvas-tools {
+  border-radius: 6px;
+  background: rgba(28, 24, 17, 0.94);
+  border: 1px solid rgba(216, 198, 160, 0.22);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 236, 200, 0.08);
+}
+html[data-skin='retro'] .canvas-tools button {
+  color: #d8cba6;
+  border-radius: 4px;
+}
+html[data-skin='retro'] .canvas-tools button:hover {
+  background: rgba(255, 226, 170, 0.12);
+}
+html[data-skin='retro'] .canvas-tools button.on {
+  color: var(--rx-amber);
+}
+html[data-skin='retro'] .canvas-tools button.on:hover {
+  background: rgba(226, 163, 61, 0.2);
+}
+html[data-skin='retro'] .canvas-zoom {
+  color: var(--rx-amber);
+  text-shadow: 0 0 8px rgba(226, 163, 61, 0.3);
+}
+html[data-skin='retro'] .canvas-tools-sep {
+  background: rgba(216, 198, 160, 0.22);
+}
+html[data-skin='retro'] .canvas-empty b {
+  color: #574c35;
+}
+html[data-skin='retro'] .canvas-empty span {
+  color: #77694c;
+}
+
+/* ───────── 7. 编辑器 = 嵌进面板的一块屏 ───────── */
+
+html[data-skin='retro'] .editor-panel .editor-bar {
+  background: rgba(0, 0, 0, 0.18);
+}
+html[data-skin='retro'] .ed-tab {
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.24);
+}
+html[data-skin='retro'] .ed-tab-name {
+  letter-spacing: 0.06em;
+}
+/* 运行状态 = 指示灯窗 */
+html[data-skin='retro'] .run-badge {
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+html[data-skin='retro'] .run-badge.run {
+  background: rgba(70, 185, 111, 0.18);
+  color: var(--rx-phos);
+  border-color: rgba(70, 185, 111, 0.6);
+  text-shadow: 0 0 8px rgba(120, 220, 140, 0.4);
+  animation: rx-breathe 2.6s ease-in-out infinite;
+}
+html[data-skin='retro'] .run-badge.ready {
+  color: var(--rx-phos);
+}
+html[data-skin='retro'] .ed-pill {
+  border-radius: 3px;
+}
+/* 编辑区与行号槽统一换成暖黑屏底（压过 Monaco 主题的冷黑） */
+html[data-skin='retro'] .editor-host .monaco-editor,
+html[data-skin='retro'] .editor-host .monaco-editor-background,
+html[data-skin='retro'] .editor-host .monaco-editor .margin {
+  background-color: #16120b !important;
+}
+html[data-skin='retro'] .editor-host .monaco-editor .suggest-widget,
+html[data-skin='retro'] .editor-host .monaco-editor .monaco-hover,
+html[data-skin='retro'] .editor-host .monaco-editor .context-view {
+  background: #211b12 !important;
+  border: 1px solid rgba(216, 198, 160, 0.25) !important;
+}
+/* 编辑器右下角的小牌：刻在玻璃上的行 / 列 */
+html[data-skin='retro'] .ed-keys,
+html[data-skin='retro'] .ed-pos {
+  background: rgba(16, 12, 6, 0.72);
+  border: 1px solid rgba(216, 198, 160, 0.18);
+  border-radius: 3px;
+  color: var(--rx-silkscreen);
+}
+html[data-skin='retro'] .ed-pos {
+  color: var(--rx-amber);
+  text-shadow: 0 0 8px rgba(226, 163, 61, 0.3);
+}
+
+/* ───────── 8. 调试面板 = 检测台 ───────── */
+
+html[data-skin='retro'] .dbg-sec {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 5px;
+}
+html[data-skin='retro'][data-theme='light'] .dbg-sec {
+  background: rgba(84, 62, 22, 0.06);
+}
+html[data-skin='retro'] .dbg-sec-head {
+  letter-spacing: 0.12em;
+}
+/* 口线位格 = 一排 LED */
+html[data-skin='retro'] .bits i {
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+html[data-skin='retro'][data-theme='light'] .bits i {
+  background: rgba(84, 62, 22, 0.14);
+  box-shadow: inset 0 1px 2px rgba(60, 45, 20, 0.3);
+}
+html[data-skin='retro'] .bits i.hi {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #06130a;
+  box-shadow: 0 0 8px rgba(70, 185, 111, 0.55), inset 0 0 2px rgba(255, 255, 255, 0.5);
+}
+html[data-skin='retro'] .chip.on {
+  color: #241a06;
+}
+
+/* ───────── 9. 底部面板：标签 = 通道按键，串口 = 磷光屏 ───────── */
+
+html[data-skin='retro'] .bottom .tabs {
+  background: rgba(0, 0, 0, 0.14);
+}
+html[data-skin='retro'] .bottom .tab {
+  border-radius: 4px;
+}
+html[data-skin='retro'] .bottom .tab.on {
+  background: rgba(0, 0, 0, 0.3);
+  border-color: rgba(226, 163, 61, 0.4);
+  box-shadow: inset 0 2px 0 var(--accent);
+  color: #f2d488;
+}
+html[data-skin='retro'] .bottom .tab.on:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* 串口终端 = 磷光屏：极轻扫描线 + 字符微光 */
+html[data-skin='retro'] .bottom .serial-log {
+  background-color: var(--rx-screen);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 80% at 50% 0%, rgba(90, 160, 80, 0.08), transparent 65%);
+  color: #9fd2a0;
+  text-shadow: 0 0 6px rgba(120, 220, 130, 0.22);
+}
+html[data-skin='retro'] .bottom .serial-line.mcu {
+  color: var(--rx-phos);
+}
+html[data-skin='retro'] .bottom .serial-line.mcu .tag {
+  color: var(--rx-phos);
+  border-color: rgba(120, 220, 140, 0.4);
+}
+html[data-skin='retro'] .bottom .serial-line.me {
+  color: #f2c078;
+}
+html[data-skin='retro'] .bottom .serial-line.me .tag {
+  color: #f2c078;
+  border-color: rgba(242, 192, 120, 0.4);
+}
+html[data-skin='retro'] .bottom .serial-line.sys {
+  color: var(--rx-phos-dim);
+}
+html[data-skin='retro'] .bottom .serial-line .tag {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+html[data-skin='retro'] .bottom .serial-input {
+  background: rgba(0, 0, 0, 0.22);
+}
+html[data-skin='retro'] .bottom .serial-help {
+  background: var(--accent-soft);
+  border-color: rgba(226, 163, 61, 0.35);
+  border-radius: 5px;
+}
+/* 烧录日志也用暗屏（同一块玻璃后面是另一路灯） */
+html[data-skin='retro'] .bottom .flash-log {
+  background-color: #120e08;
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+  color: #d8c9a2;
+}
+html[data-skin='retro'] .bottom .bp-hist-status {
+  border-radius: 3px;
+}
+
+/* ───────── 10. 弹层 / 提示条 / 帮助 / 对话框 ───────── */
+
+html[data-skin='retro'] .popover,
+html[data-skin='retro'] .settings-pop {
+  border-radius: var(--radius);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 236, 200, 0.07);
+}
+html[data-skin='retro'][data-theme='light'] .popover,
+html[data-skin='retro'][data-theme='light'] .settings-pop {
+  box-shadow: 0 14px 36px rgba(60, 45, 20, 0.3), inset 0 1px 0 rgba(255, 255, 250, 0.8);
+}
+html[data-skin='retro'] .pop-item:hover,
+html[data-skin='retro'] .pop-item.on {
+  background: var(--hover);
+}
+html[data-skin='retro'] .pop-item.on b {
+  color: var(--rx-amber);
+}
+html[data-skin='retro'] .pop-static.pop-version {
+  border-bottom-color: var(--panel-border);
+}
+
+html[data-skin='retro'] .canvas-menu,
+html[data-skin='retro'] .ed-ctx {
+  border-radius: var(--radius);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 236, 200, 0.07);
+}
+html[data-skin='retro'] .canvas-menu button:hover,
+html[data-skin='retro'] .ed-ctx-item:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+html[data-skin='retro'] .ed-ctx-keys {
+  letter-spacing: 0.08em;
+}
+
+html[data-skin='retro'] .canvas-tip,
+html[data-skin='retro'] .canvas-hint,
+html[data-skin='retro'] .plib-tip,
+html[data-skin='retro'] .ed-menu {
+  border-radius: var(--radius);
+}
+
+/* 提示条：面板上的一行小字 + 指示灯 */
+html[data-skin='retro'] .notice {
+  background: #26211a;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 244, 214, 0.012) 0 1px, transparent 1px 3px);
+  border: 1px solid rgba(216, 198, 160, 0.24);
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  color: #efe6d2;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+html[data-skin='retro'] .notice::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+  vertical-align: 1px;
+}
+html[data-skin='retro'] .notice.warn {
+  border-left-color: var(--warn);
+}
+html[data-skin='retro'] .notice.error {
+  border-left-color: var(--danger);
+}
+html[data-skin='retro'] .notice.warn::before {
+  background: var(--warn);
+  box-shadow: 0 0 10px rgba(224, 165, 45, 0.5);
+}
+html[data-skin='retro'] .notice.error::before {
+  background: var(--danger);
+  box-shadow: 0 0 10px rgba(229, 72, 77, 0.5);
+}
+
+/* 帮助窗口 = 摊开的仪器手册 */
+html[data-skin='retro'] .help-overlay {
+  background: rgba(10, 8, 5, 0.62);
+}
+html[data-skin='retro'] .help-code pre {
+  background: #16120b;
+  border-radius: 5px;
+}
+html[data-skin='retro'] .help-note.tip {
+  background: var(--accent-soft);
+}
+html[data-skin='retro'] .help-note.warn {
+  background: rgba(224, 165, 45, 0.14);
+}
+html[data-skin='retro'] .help-note.tip .help-note-tag {
+  background: var(--accent);
+  color: #241a06;
+}
+
+/* 实验对话框 / 确认框：同一块面板料 */
+html[data-skin='retro'] .pj-dialog {
+  border-radius: 8px;
+  background: var(--popover-bg);
+}
+html[data-skin='retro'] .pj-btn.pj-primary {
+  background: linear-gradient(180deg, #f0b458, #d5952f 60%, #c4882a);
+  border-color: #7d5a17;
+  color: #241a06;
+}
+html[data-skin='retro'] .cf-overlay {
+  background: rgba(10, 8, 5, 0.62);
+}
+html[data-skin='retro'] .panel.cf-card {
+  border-radius: 8px;
+}
+
+/* 滚动条：机壳同料 */
+html[data-skin='retro'] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html[data-skin='retro'] ::-webkit-scrollbar-thumb {
+  background: rgba(216, 198, 160, 0.2);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html[data-skin='retro'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(216, 198, 160, 0.34);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html[data-skin='retro'] ::-webkit-scrollbar-track,
+html[data-skin='retro'] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ───────── 11. 右上角窗口按钮：系统标题栏那三颗 ───────── */
+
+html[data-skin='retro'] .topbar .win-btns {
+  /* 和左边的帮助 / 设置隔开一条刻线；整块微微下陷，像标题栏的一条窄带 */
+  border-left: 1px solid rgba(216, 198, 160, 0.22);
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.05);
+  border-radius: 0 0 0 6px;
+}
+html[data-skin='retro'] .win-btn {
+  width: 46px;
+  border-radius: 0;
+  color: var(--rx-text);
+  position: relative;
+}
+html[data-skin='retro'] .topbar .win-btn:hover {
+  background: rgba(255, 226, 170, 0.14);
+  color: #fdf3da;
+}
+html[data-skin='retro'] .topbar .win-btn:active {
+  background: rgba(255, 226, 170, 0.22);
+  opacity: 1;
+}
+/* 关闭那颗平时就带一点红，和「—」「⤢」一眼分得清；悬停整块变红 */
+html[data-skin='retro'] .win-btn.win-close {
+  color: #ff9d90;
+}
+html[data-skin='retro'] .win-btn.win-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+/* 启动页右上角浮出来的那块小板也用机壳料 */
+html[data-skin='retro'] .win-corner .win-btns {
+  background: #241f17;
+  background-image: linear-gradient(180deg, rgba(255, 236, 200, 0.05), rgba(0, 0, 0, 0.14));
+  color: var(--rx-text);
+  border-radius: 0 0 0 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 200, 0.07);
+}
+html[data-skin='retro'] .win-corner .win-btn:hover {
+  background: rgba(255, 226, 170, 0.14);
+}
+/* 小窗口时顶栏里的「⛶ 全屏」小按键 */
+html[data-skin='retro'] .win-fullscreen {
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.08);
+}
+html[data-skin='retro'] .win-fullscreen:hover {
+  background: var(--hover);
+  border-color: rgba(226, 163, 61, 0.5);
+}
+
+/* ───────── 12. 启动页 = 仪器通电 ─────────
+   整机是深色机壳；风景收进右上方一块带边框的 CRT 小屏；
+   左下标题区是一块铭牌；「进入仿真平台」是一颗实体电源键。 */
+
+html[data-skin='retro'] .launch {
+  /* 启动页永远是那台深色机器，不随工作台主题翻色（下面把界面用到的变量整套钉住，
+     免得浅色主题下面板料翻成米色、和机壳打架） */
+  --text: var(--rx-text);
+  --dim: var(--rx-dim);
+  --accent: var(--rx-amber);
+  --accent-glow: rgba(226, 163, 61, 0.35);
+  --panel: rgba(43, 38, 30, 0.92);
+  --panel-solid: #241f17;
+  --panel-border: rgba(216, 198, 160, 0.16);
+  --input-bg: rgba(0, 0, 0, 0.3);
+  --hover: rgba(255, 226, 170, 0.09);
+  background-color: #221e18;
+  background-image:
+    radial-gradient(120% 90% at 24% 110%, rgba(255, 232, 190, 0.05), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(255, 244, 214, 0.014) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, #292420, #1e1a15 70%, #17140f);
+}
+
+/* CRT 小屏的位置（veil 跟它共用同一块玻璃） */
+html[data-skin='retro'] .launch {
+  --crt-right: 56px;
+  --crt-top: 96px;
+  --crt-w: min(46vw, 1040px);
+  --crt-h: min(52vh, 620px);
+}
+@media (max-width: 1500px) {
+  html[data-skin='retro'] .launch {
+    --crt-right: 40px;
+    --crt-top: 88px;
+    --crt-w: 46vw;
+    --crt-h: min(46vh, 480px);
+  }
+}
+@media (max-width: 1280px) {
+  html[data-skin='retro'] .launch {
+    --crt-right: 28px;
+    --crt-top: 78px;
+    --crt-w: calc(100vw - 660px);
+    --crt-h: 240px;
+  }
+}
+
+html[data-skin='retro'] .launch-bg {
+  inset: auto;
+  top: var(--crt-top);
+  right: var(--crt-right);
+  width: var(--crt-w);
+  height: var(--crt-h);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #05070a;
+  border: 1px solid #000;
+  /* 屏框：一圈金属边 + 微微的磷光外溢 */
+  box-shadow:
+    0 0 0 9px #1b1811,
+    0 0 0 10px rgba(0, 0, 0, 0.85),
+    0 0 0 12px rgba(216, 198, 160, 0.07),
+    0 22px 55px rgba(0, 0, 0, 0.55),
+    0 0 44px rgba(110, 190, 100, 0.1);
+}
+html[data-skin='retro'] .launch-bg img {
+  filter: saturate(0.88) brightness(0.86) contrast(1.06);
+}
+/* 玻璃上的扫描线 + 边角暗影 + 一点点磷光罩色 */
+html[data-skin='retro'] .launch-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(115% 90% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(rgba(110, 190, 100, 0.05), rgba(110, 190, 100, 0.03));
+}
+/* 屏框右下角的电源指示灯（风景就位后随屏一起亮） */
+html[data-skin='retro'] .launch-bg::before {
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 2;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rx-phos);
+  box-shadow: 0 0 10px rgba(120, 220, 140, 0.65), inset 0 0 2px rgba(255, 255, 255, 0.6);
+  animation: rx-led-on 0.5s ease 0.45s backwards;
+}
+
+/* 暗纱只压在屏里的画面上，别把整机也罩灰 */
+html[data-skin='retro'] .launch-veil {
+  inset: auto;
+  top: var(--crt-top);
+  right: var(--crt-right);
+  width: var(--crt-w);
+  height: var(--crt-h);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(8, 10, 14, 0.5) 0%, rgba(8, 10, 14, 0.24) 45%, rgba(8, 10, 14, 0.55) 100%);
+}
+/* 颗粒更轻：机壳不需要那么重的噪点 */
+html[data-skin='retro'] .launch-grain {
+  opacity: 0.3;
+}
+
+/* 加载中的引导字：像上电自检的一行字 */
+html[data-skin='retro'] .launch-center span {
+  font-family: var(--font-mono);
+  color: var(--rx-phos-dim);
+  text-shadow: 0 0 12px rgba(120, 220, 140, 0.25);
+}
+html[data-skin='retro'] .launch-loader {
+  background: rgba(216, 198, 160, 0.12);
+  border-radius: 2px;
+}
+html[data-skin='retro'] .launch-loader i {
+  background: linear-gradient(90deg, transparent, rgba(150, 227, 161, 0.9), transparent);
+}
+
+/* 左下铭牌：标题区装到一块金属牌上 */
+html[data-skin='retro'] .launch-main {
+  padding: 20px 24px 22px;
+  border-radius: 8px;
+  background-color: rgba(58, 52, 41, 0.86);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 244, 214, 0.016) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255, 236, 200, 0.06), rgba(0, 0, 0, 0.18));
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.09),
+    0 18px 44px rgba(0, 0, 0, 0.45);
+}
+/* 铭牌四角的螺丝 */
+html[data-skin='retro'] .launch-main::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle 3.5px at 4px 4px, #14110b 0 1.6px, #57503c 1.6px 2.6px, rgba(255, 236, 200, 0.18) 2.6px 3.5px, transparent 3.5px),
+    radial-gradient(circle 3.5px at calc(100% - 4px) 4px, #14110b 0 1.6px, #57503c 1.6px 2.6px, rgba(255, 236, 200, 0.18) 2.6px 3.5px, transparent 3.5px),
+    radial-gradient(circle 3.5px at 4px calc(100% - 4px), #14110b 0 1.6px, #57503c 1.6px 2.6px, rgba(255, 236, 200, 0.18) 2.6px 3.5px, transparent 3.5px),
+    radial-gradient(circle 3.5px at calc(100% - 4px) calc(100% - 4px), #14110b 0 1.6px, #57503c 1.6px 2.6px, rgba(255, 236, 200, 0.18) 2.6px 3.5px, transparent 3.5px);
+}
+html[data-skin='retro'] .launch-title {
+  color: #ede4cf;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+html[data-skin='retro'] .launch-sub {
+  color: #d3c8ab;
+}
+html[data-skin='retro'] .launch-tag {
+  color: var(--rx-dim);
+}
+
+/* 今日速览和播放条也用机壳料 */
+html[data-skin='retro'] .dp,
+html[data-skin='retro'] .pd-launch {
+  background-color: rgba(40, 35, 27, 0.92);
+  background-image: linear-gradient(180deg, rgba(255, 236, 200, 0.05), rgba(0, 0, 0, 0.16));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.08),
+    0 14px 36px rgba(0, 0, 0, 0.45);
+}
+html[data-skin='retro'] .pd-launch {
+  border-radius: 8px;
+}
+
+/* 实体电源键：「进入仿真平台」 */
+html[data-skin='retro'] .launch-enter {
+  height: 52px;
+  padding: 0 28px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f0b458, #d5952f 58%, #c08127);
+  border: 1px solid #7d5a17;
+  color: #241a06;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.16),
+    0 8px 22px rgba(0, 0, 0, 0.42),
+    0 0 26px rgba(226, 163, 61, 0.22);
+}
+html[data-skin='retro'] .launch-enter::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: #2c1f08;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+  animation:
+    rx-led-on 0.45s ease 0.8s backwards,
+    rx-key-led 3.2s ease-in-out 1.3s infinite;
+}
+html[data-skin='retro'] .launch-enter:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.16),
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    0 0 32px rgba(226, 163, 61, 0.3);
+}
+html[data-skin='retro'] .launch-enter:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 3px 8px rgba(60, 35, 0, 0.45);
+}
+/* 次级键 = 普通按键 */
+html[data-skin='retro'] .launch-resume {
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(216, 198, 160, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.07);
+}
+html[data-skin='retro'] .launch-resume:hover {
+  background: rgba(0, 0, 0, 0.4);
+  border-color: rgba(226, 163, 61, 0.5);
+}
+
+/* 右上角时钟 = 数码管 */
+html[data-skin='retro'] .launch-time {
+  font-size: 20px;
+  color: var(--rx-phos);
+  text-shadow: 0 0 12px rgba(120, 220, 140, 0.4);
+}
+html[data-skin='retro'] .launch-date-sm {
+  color: var(--rx-silkscreen);
+  letter-spacing: 0.1em;
+}
+/* 左上小字标 = 丝印 + 一颗上电就亮的灯（逐个亮起的第一颗） */
+html[data-skin='retro'] .launch-brand::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--rx-amber);
+  box-shadow: 0 0 8px rgba(226, 163, 61, 0.55), inset 0 0 1.5px rgba(255, 255, 255, 0.5);
+  animation: rx-led-on 0.45s ease 0.15s backwards;
+}
+
+/* ───────── 12.5. 浅色主题补笔：米色机壳上别出现浅字压浅底 ───────── */
+
+html[data-skin='retro'][data-theme='light'] .bottom .tabs,
+html[data-skin='retro'][data-theme='light'] .editor-panel .editor-bar {
+  background: rgba(84, 62, 22, 0.05);
+}
+html[data-skin='retro'][data-theme='light'] .bottom .tab.on {
+  color: #4a3608;
+  background: rgba(84, 62, 22, 0.14);
+  border-color: rgba(176, 127, 30, 0.5);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+html[data-skin='retro'][data-theme='light'] .bottom .tab.on:hover {
+  background: rgba(84, 62, 22, 0.14);
+}
+html[data-skin='retro'][data-theme='light'] .ed-tab {
+  background: rgba(84, 62, 22, 0.08);
+}
+html[data-skin='retro'][data-theme='light'] .run-badge.run {
+  color: #1d6b3a;
+  background: rgba(70, 185, 111, 0.16);
+  text-shadow: none;
+  animation: none;
+}
+html[data-skin='retro'][data-theme='light'] .run-badge.ready {
+  color: #1d6b3a;
+}
+html[data-skin='retro'][data-theme='light'] .toolchip {
+  background: rgba(84, 62, 22, 0.1);
+  color: #6d5f3f;
+}
+html[data-skin='retro'][data-theme='light'] .toolchip.warn {
+  color: #8a5c00;
+}
+html[data-skin='retro'][data-theme='light'] .plib-card::after {
+  background: rgba(84, 62, 22, 0.28);
+}
+/* 主题（太阳）和帮助（?）按钮在浅色下也看得清 */
+html[data-skin='retro'][data-theme='light'] .topbar .win-btns {
+  background: rgba(84, 62, 22, 0.1);
+  box-shadow: none;
+}
+html[data-skin='retro'][data-theme='light'] .topbar .win-btn:hover {
+  background: rgba(84, 62, 22, 0.16);
+  color: #1d1710;
+}
+
+/* ───────── 13. 动画 ───────── */
+
+@keyframes rx-led-on {
+  from {
+    opacity: 0.1;
+    box-shadow: none;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rx-key-led {
+  0%,
+  100% {
+    background: #b2761e;
+    box-shadow: 0 0 4px rgba(226, 163, 61, 0.3), inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    background: #ffd98a;
+    box-shadow: 0 0 12px rgba(255, 200, 100, 0.65), inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+}
+@keyframes rx-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* ───────── 14. 尊重系统的「减少动态效果」：全部关掉 ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin='retro'] .launch-bg::before,
+  html[data-skin='retro'] .launch-brand::before,
+  html[data-skin='retro'] .launch-enter::before,
+  html[data-skin='retro'] .run-badge.run {
+    animation: none;
+  }
+  html[data-skin='retro'] .launch-enter::before {
+    background: #ffd98a;
+    box-shadow: 0 0 10px rgba(255, 200, 100, 0.55), inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+}

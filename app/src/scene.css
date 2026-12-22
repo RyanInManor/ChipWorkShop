@@ -1,0 +1,129 @@
+/**
+ * 两个界面之间的过渡（主界面 ⇄ 工作台）。作者 12-17：「两个界面转换要有动画」。
+ *
+ * 做法：切换时原来那一层不马上卸载，留在上面（.scene-wrap.is-leaving：不接鼠标）让面板依次退场、整层淡出；
+ * 新的那一层（.scene-wrap.is-entering）同时进来。两层铺的是同一张风景照片，所以中间不会闪黑。
+ * 哪一层退场、哪一层进场、什么时候卸掉，由 App.tsx 的 scene 状态管；SCENE_MS = 800 要晚于这里最晚结束的动画
+ * （最晚：进场的工作台底部面板 340ms 延迟 + 420ms = 760ms；退场那一层 140ms + 460ms = 600ms）。
+ */
+
+/* ───────── 退场的那一层 ───────── */
+
+.scene-wrap.is-leaving {
+  position: fixed;
+  inset: 0;
+  /* 盖过功能面板（76）和确认框（80），在帮助中心（100）、编辑器右键菜单（200）、演示模式（300）、待机风景（400）之下 */
+  z-index: 90;
+  pointer-events: none;
+  animation: scene-out 460ms cubic-bezier(0.4, 0, 0.2, 1) 140ms forwards;
+}
+@keyframes scene-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 它里面的东西先于整层淡出：主界面的各块往下沉 */
+.scene-wrap.is-leaving .launch-top {
+  animation: scene-drop 220ms cubic-bezier(0.4, 0, 0.2, 1) 70ms forwards;
+}
+.scene-wrap.is-leaving .launch-main {
+  animation: scene-drop 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.scene-wrap.is-leaving .launch-daily {
+  animation: scene-drop 240ms cubic-bezier(0.4, 0, 0.2, 1) 50ms forwards;
+}
+.scene-wrap.is-leaving .aplus-slot {
+  animation: scene-drop 220ms cubic-bezier(0.4, 0, 0.2, 1) 20ms forwards;
+}
+@keyframes scene-drop {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* 工作台：三列和底部依次往下沉一点（整层自己那次整体升起取消，免得两套动画叠着） */
+.scene-wrap.is-leaving .app.view-enter {
+  animation: none;
+}
+.scene-wrap.is-leaving .app .wb-top {
+  animation: scene-sink 220ms cubic-bezier(0.4, 0, 0.2, 1) 90ms forwards;
+}
+.scene-wrap.is-leaving .app .main > .col:nth-child(1) {
+  animation: scene-sink 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.scene-wrap.is-leaving .app .main > .col:nth-child(2) {
+  animation: scene-sink 240ms cubic-bezier(0.4, 0, 0.2, 1) 40ms forwards;
+}
+.scene-wrap.is-leaving .app .main > .col:nth-child(3) {
+  animation: scene-sink 240ms cubic-bezier(0.4, 0, 0.2, 1) 80ms forwards;
+}
+.scene-wrap.is-leaving .app > .bottom {
+  animation: scene-sink 240ms cubic-bezier(0.4, 0, 0.2, 1) 110ms forwards;
+}
+@keyframes scene-sink {
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ───────── 进场的那一层 ───────── */
+
+/* 工作台进来：面板从下往上依次到位（等上面那一层开始变淡了再出手，140ms 起） */
+.scene-wrap.is-entering .app.view-enter {
+  animation: none;
+}
+.scene-wrap.is-entering .app .wb-top,
+.scene-wrap.is-entering .app .main > .col,
+.scene-wrap.is-entering .app > .bottom {
+  animation: scene-rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.scene-wrap.is-entering .app .wb-top {
+  animation-delay: 140ms;
+}
+.scene-wrap.is-entering .app .main > .col:nth-child(1) {
+  animation-delay: 190ms;
+}
+.scene-wrap.is-entering .app .main > .col:nth-child(2) {
+  animation-delay: 240ms;
+}
+.scene-wrap.is-entering .app .main > .col:nth-child(3) {
+  animation-delay: 290ms;
+}
+.scene-wrap.is-entering .app > .bottom {
+  animation-delay: 340ms;
+}
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* 主界面回来：整层淡入，底色先透明——让下面还没退完的工作台风景接住（不闪一下黑） */
+.scene-wrap.is-entering.scene-launch {
+  animation: scene-in 460ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both;
+}
+.scene-wrap.is-entering.scene-launch .launch {
+  background: transparent;
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ───────── 系统设了「减少动态效果」：直接换，不演 ───────── */
+@media (prefers-reduced-motion: reduce) {
+  .scene-wrap.is-leaving,
+  .scene-wrap.is-entering,
+  .scene-wrap.is-leaving *,
+  .scene-wrap.is-entering * {
+    animation: none !important;
+  }
+  .scene-wrap.is-entering.scene-launch .launch {
+    background: #0b0d12;
+  }
+}

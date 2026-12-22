@@ -1,0 +1,469 @@
+/*
+ * 画布（W5 重做版）：浅色“纸面”+ 极淡网格点 + 底部中间的毛玻璃工具条。
+ * 只覆盖 styles.css「画布」段的同名旧选择器（本文件加载在后，同优先级时这里赢），
+ * 主会话验收后可把 styles.css 里对应的旧规则删掉。
+ */
+
+/* ───────── 纸面与网格 ───────── */
+
+.canvas-wrap {
+  background: #f6f5ef;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.canvas {
+  /* 网格从“线”改成极淡的点，像坐标纸；平移缩放不动这张纸的底纹 */
+  background-image: radial-gradient(rgba(60, 58, 50, 0.13) 1px, transparent 1.3px);
+  background-size: 20px 20px;
+}
+.canvas.no-grid {
+  background-image: none;
+}
+/* 画布是“软件里的图纸”，不是网页：上面的编号、引脚名不许像网页文字那样被拖蓝、被原生拖拽
+   （作者 12-16：拖动时元件的编号被“圈起来变蓝了，体验非常不好”） */
+.canvas-wrap,
+.canvas-wrap * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+.canvas {
+  outline: none; /* 画布会拿键盘焦点（删除、方向键要用），但不画焦点框 */
+}
+/* 空格按住时提示“现在拖是平移” */
+.canvas.space {
+  cursor: grab;
+}
+.canvas.space:active {
+  cursor: grabbing;
+}
+/* 正拉着线头（拖着拉、或点了一下等第二个点）＝ 光标变成细十字，看得见「现在连线的模式还挂着」（Q41） */
+.canvas.wiring {
+  cursor: crosshair;
+}
+/* 按住右键平移画面中 ＝ grabbing（和空格平移一个说法）（Q41） */
+.canvas.panning {
+  cursor: grabbing;
+}
+
+/* ───────── 连线 ───────── */
+
+/* 画布范围里的“选中 / 悬停导线”高亮色：橙。信号线是绿色，绿色高亮和绿线扫一眼分不开（R04 审过） */
+.canvas-wrap {
+  --wire-hl: #e0862c;
+}
+
+.wire {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  /* 导线不是网页链接：悬停时不摆“手型”，靠高亮所在的网络来表示“点得到” */
+  cursor: default;
+}
+.wire.vcc {
+  stroke: var(--wire-vcc);
+}
+.wire.gnd {
+  stroke: var(--wire-gnd);
+}
+/* 悬停 / 选中的导线所在网络：一起亮成橙色（半透的是“路过看看”，实色加粗的是选中） */
+.wire.hl {
+  stroke: var(--wire-hl);
+  stroke-opacity: 0.55;
+  stroke-width: 3;
+}
+.wire.sel {
+  stroke: var(--wire-hl);
+  stroke-width: 3.5;
+}
+.wire.draft {
+  stroke: var(--accent);
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+/* 每根线底下垫一条透明粗描边，屏幕上约 10px 宽（vector-effect 不随缩放变细）：好点、好右键 */
+.wire-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10px;
+  pointer-events: stroke;
+  cursor: default;
+}
+/* 拖线头吸住的那根导线：亮橙加粗（和选中一个色，一眼看出线头已经搭上它了）（WI2） */
+.wire.wire-target {
+  stroke: var(--wire-hl);
+  stroke-width: 3.5;
+}
+/* 线头吸在导线线身上的那个点：实心小圆点（松手就是在这里拆线接入）（WI2） */
+.wire-snap-dot {
+  fill: var(--wire-hl);
+  stroke: #fff;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+/* 选中导线的手柄：中间拐点小方块（拖它调形状），auto = 自动线算出来的点（拖之前是空心的），
+   manual = 手动拐点；两端引脚上是圆环，表示焊死在这儿、不能拖 */
+.via-handle {
+  fill: #fff;
+  stroke: var(--wire-hl);
+  stroke-width: 1.4;
+  cursor: move;
+}
+.via-handle.auto {
+  fill: rgba(255, 255, 255, 0.55);
+}
+.via-handle:hover {
+  fill: var(--wire-hl);
+}
+.wire-end {
+  fill: none;
+  stroke: var(--wire-hl);
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+
+/* ───────── 元件与引脚 ───────── */
+
+.part {
+  cursor: grab;
+}
+.part:active {
+  cursor: grabbing;
+}
+.part-sel-box {
+  fill: rgba(42, 168, 118, 0.1);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.part-label {
+  font: 600 11px var(--font-ui);
+  fill: #55524a;
+  pointer-events: none;
+}
+.pin {
+  cursor: crosshair;
+}
+.pin-hit {
+  fill: transparent;
+}
+.pin-dot {
+  fill: #fff;
+  stroke: #4d4a42;
+  stroke-width: 1.2;
+  transition: r 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* 悬停网络里的引脚：淡橙描边（和导线高亮一个色，一眼看出是一伙的） */
+.pin.hl .pin-dot {
+  fill: #fbead7;
+  stroke: var(--wire-hl);
+}
+/* 悬停的那一个引脚：放大 */
+.pin.hot .pin-dot {
+  fill: var(--accent);
+  stroke: #fff;
+  r: 4.6;
+}
+.pin.vcc .pin-dot {
+  stroke: var(--wire-vcc);
+}
+.pin.gnd .pin-dot {
+  stroke: #333;
+}
+/* 三岔路口（真实相连、两根以上）才画结点 */
+.pin.joint .pin-dot {
+  fill: var(--wire);
+}
+/* 拖线途中：可接的引脚亮起来，起点的引脚退后 */
+.pin.can .pin-dot {
+  stroke: var(--accent);
+  r: 3.8;
+}
+.pin.src {
+  opacity: 0.35;
+}
+/* 快吸上的目标引脚：实心放大 */
+.pin.snap .pin-dot {
+  fill: var(--accent);
+  stroke: #fff;
+  r: 5;
+}
+.hit-area {
+  fill: rgba(42, 168, 118, 0.1);
+  stroke: transparent;
+  cursor: pointer;
+}
+.hit-area:hover {
+  fill: rgba(42, 168, 118, 0.24);
+  stroke: var(--accent);
+}
+/* 多块可点区域下面的「兜底」层（拨码、键盘）：自己不画样子，点到它身上算离鼠标最近的那一块（Canvas.tsx 的 AreaRect pick）。
+   不叫 .hit-area 是有意的：皮肤里给 .hit-area 换了配色的规则套不到它身上，它永远是透明的 */
+.hit-cover {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+
+/* ───────── 框选 ───────── */
+
+.canvas-marquee {
+  fill: rgba(42, 168, 118, 0.1);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+/* ───────── 悬浮件：统计、工具条、提示 ───────── */
+
+/* 左上角统计胶囊 */
+.canvas-stats {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  color: #55524a;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* 底部中间的毛玻璃工具条 */
+.canvas-tools {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.canvas-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  color: #45423b;
+  cursor: pointer;
+  transition: background 160ms cubic-bezier(0.2, 0.7, 0.2, 1), color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.canvas-tools button:hover {
+  background: rgba(0, 0, 0, 0.07);
+}
+/* 开关类按钮：开着的时候带一点强调色 */
+.canvas-tools button.on {
+  color: var(--accent);
+}
+.canvas-tools button.on:hover {
+  background: rgba(42, 168, 118, 0.14);
+}
+/* 缩放百分比：点击回到 100% */
+.canvas-tools .canvas-zoom {
+  width: auto;
+  min-width: 52px;
+  padding: 0 8px;
+  font: 600 12px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.canvas-tools-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(0, 0, 0, 0.12);
+  margin: 0 4px;
+}
+
+/* 拖线提示：工具条占着底部中间，提示挪到它上方 */
+.canvas-hint {
+  position: absolute;
+  left: auto;
+  right: 14px;
+  bottom: 58px;
+  background: var(--popover-bg);
+  color: var(--popover-text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* ───────── 空状态 ───────── */
+
+.canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #6a675e;
+  pointer-events: none;
+  text-align: center;
+  padding: 20px;
+}
+.canvas-empty b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #3d3a33;
+}
+.canvas-empty span {
+  font-size: 12.5px;
+  line-height: 1.6;
+  max-width: 430px;
+}
+.canvas-empty-sub {
+  color: #8a867a;
+}
+.canvas-empty-art {
+  width: 240px;
+  opacity: 0.85;
+}
+.canvas-empty-art rect,
+.canvas-empty-art circle,
+.canvas-empty-art line {
+  stroke: #a39e90;
+  stroke-width: 1.6;
+}
+.canvas-empty-art .dash {
+  stroke-dasharray: 5 4;
+}
+.canvas-empty-art text {
+  fill: #8a867a;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  stroke: none;
+}
+
+/* ───────── 引脚提示气泡 ───────── */
+
+.canvas-tip {
+  position: fixed;
+  z-index: 40;
+  background: var(--popover-bg);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--popover-border);
+  color: var(--popover-text);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+  max-width: 340px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.canvas-tip-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--popover-text);
+}
+.canvas-tip-row {
+  color: var(--dim);
+}
+.canvas-tip-volt {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+/* 连线体检的话：这个元件 / 这根线为什么发红光（话可能很长，限个宽让它自己换行） */
+.canvas-tip-warn {
+  color: var(--danger);
+  max-width: 280px;
+  margin-top: 2px;
+}
+
+/* ───────── 右键菜单 ───────── */
+
+.canvas-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 128px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--popover-bg);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--popover-border);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+.canvas-menu button {
+  border: 0;
+  background: transparent;
+  color: var(--popover-text);
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.canvas-menu button:hover {
+  background: var(--hover);
+}
+/* 暂时用不了的菜单项（比如自动走线的线不能“恢复自动走线”）：灰掉 */
+.canvas-menu button:disabled {
+  color: var(--dim);
+  opacity: 0.6;
+  cursor: default;
+}
+.canvas-menu button:disabled:hover {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-tools button,
+  .canvas-menu button,
+  .pin-dot {
+    transition: none;
+  }
+}
+
+/* ───────── 悬停网络里的接线点（Q15）───────── */
+/* 悬停一条网络时接线点也一起亮成橙色：这层是画布自己叠上去的纯视觉点（JunctionLayer 的样式不在这里改），
+   圆点大小 / 白边照 .junction-dot 一个样子，只换颜色 */
+.canvas-junction-hl circle {
+  fill: var(--wire-hl);
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+/* ───────── 画布文字注记（doc.notes，Q15）───────── */
+/* 例程写在电路旁边的提醒小卡片：半透明纸底 + 细边，颜色跟着纸和线的变量走（皮肤改了纸色这里跟着变）。
+   字号 / 内边距 / 行高的世界常量在 circuitUtil.ts 的 NOTE_*，折行和「适应整图」算范围用的是同一份 */
+.canvas-note-box {
+  fill: var(--sheet, #f6f5ef);
+  fill-opacity: 0.88;
+  stroke: var(--wire, #1f7a3a);
+  stroke-opacity: 0.4;
+  stroke-width: 1;
+}
+.canvas-note-text {
+  font: 500 18px/1.5 var(--font-ui);
+  fill: #55524a;
+}

@@ -1,0 +1,25 @@
+/* 顶栏的「打开 / 保存」（实验存在「文档\SNCC\实验」文件夹里） */
+.pb-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.pb-save {
+  position: relative;
+}
+.pb-save.dirty {
+  padding-right: 20px;
+}
+/* 没保存的改动：按钮右侧一个小黄点 */
+.pb-dot {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent);
+}

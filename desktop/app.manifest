@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SNCC.exe 带在身上的声明。最要紧的是最后那段 dpiAware / dpiAwareness：
+  没有它，Windows 不认这个程序“懂高分辨率”，会先按 100% 缩放把窗口画好（比如 2560×1440），
+  再整张拉伸到 4K 屏（3840×2160）——字和线条都是糊的（作者 12-16：「整体在我的 4K 屏幕上有点模糊」）。
+  声明之后程序按屏幕的真实像素画，150% / 200% 缩放下也是清晰的。
+  这段要和 SnccWindow.cs 里的 UiScale()（把写死的像素数乘上缩放倍数）配合。
+-->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="1.0.0.0" name="Sncc.Desktop" />
+
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <!-- 普通权限运行，不要管理员 -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- 告诉 Windows 这个程序是在哪几代系统上测过的（不写的话 Windows 会按老程序对待） -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />  <!-- Windows 10 / 11 -->
+      <supportedOS Id="{1f676c76-80e1-4239-95bb-83d0f6d0da78}" />  <!-- Windows 8.1 -->
+    </application>
+  </compatibility>
+
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <!-- Windows 8.1 及更早读这个；pm = 每块屏幕各按自己的缩放 -->
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <!-- Windows 10 起读这个。写一串是从高往低退：系统不认 PerMonitorV2 就用 PerMonitor，再不认就用系统级的 -->
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor, System</dpiAwareness>
+    </windowsSettings>
+  </application>
+</assembly>

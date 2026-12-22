@@ -1,0 +1,898 @@
+/* SNCC 界面样式：深色毛玻璃面板 + 浅色电路图纸，底下铺着每日风景 */
+
+:root {
+  /* 告诉浏览器这套界面是深色的：下拉框弹出来的列表、滚动条这些“浏览器自己画”的东西才会跟着用深色。
+     不声明的话列表是白底，选项文字又是下面的浅色 --text，看上去灰蒙蒙的像没解锁（作者 12-16） */
+  color-scheme: dark;
+  --accent: #2aa876;
+  --accent-soft: rgba(42, 168, 118, 0.2);
+  --accent-glow: rgba(42, 168, 118, 0.38);
+  --warn: #e0a52d;
+  --danger: #e5484d;
+  --ok: #35b77a;
+  --text: #e9e7e1;
+  /* 次要文字提亮一档（原 #9aa1ab）：毛玻璃面板 + 明亮风景下原值只有约 3.2:1（R10 实测算式），
+     提到 #b9bfc7 约 4.7:1，11px 小字标签才看得清 */
+  --dim: #b9bfc7;
+  /* 面板的不透明程度（设置里可调 0.5~1）：越小，风景透出来得越多 */
+  --panel-alpha: 0.66;
+  --panel: rgba(16, 19, 26, var(--panel-alpha));
+  --panel-solid: #1b1f26;
+  --panel-border: rgba(255, 255, 255, 0.09);
+  /* 浮层（右键菜单、引脚气泡、视图菜单、音量、保存对话框）的底、字、边：比面板更实（DESIGN 第 1 条）。
+     以前各处写死成深色，切到浅色主题它们还是深底深字、看不清（R10 #8）。浅色主题在下面另有一套 */
+  --popover-bg: rgba(20, 23, 30, 0.95);
+  --popover-text: #e9e7e1;
+  --popover-border: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.07);
+  --input-bg: rgba(255, 255, 255, 0.07);
+  /* 元件缩略图的纸底：和画布同一个纸色（DESIGN.md 只定义了 #f6f5ef，原来多出一档 #f7f7f2） */
+  --sheet: #f6f5ef;
+  --wire: #1f7a3a;
+  --wire-vcc: #c8392e;
+  --wire-gnd: #333;
+  /* 「当文字用」的语义色档（Q37 F1）：面板里把 --warn/--ok/--danger/--accent/--dim 直接当文字色的地方，
+     引用这里对应的 -text 档。深色下五条都等于原值（一个像素不变）；浅色主题在下面各自加深一档 */
+  --warn-text: var(--warn);
+  --ok-text: var(--ok);
+  --danger-text: var(--danger);
+  --accent-text: var(--accent);
+  --dim-text: var(--dim);
+  --font-ui: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "JetBrains Mono", "Courier New", monospace;
+  --radius: 12px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --text: #1d2126;
+  --dim: #5f6773;
+  /* 浅色面板跟着“面板透不透”一起变（原来写死 0.8，设置里拉滑块在浅色下没反应）；乘 1.2 是让同一档比深色略实一些 */
+  --panel: rgba(255, 255, 255, calc(var(--panel-alpha) * 1.2));
+  --panel-solid: #ffffff;
+  --panel-border: rgba(0, 0, 0, 0.09);
+  --popover-bg: rgba(255, 255, 255, 0.97);
+  --popover-text: #1d2126;
+  --popover-border: rgba(0, 0, 0, 0.1);
+  --hover: rgba(0, 0, 0, 0.05);
+  --input-bg: rgba(0, 0, 0, 0.045);
+  /* 文字档浅色变体（Q37 F1）：按实测最深的玻璃透景底（约 #d4e3e0，L≈0.74）校到 ≥4.5:1，
+     色相跟原值走、只压暗；--accent-text 用 color-mix 压暗，跟着每日风景的强调色走不写死 */
+  --warn-text: #7a550d;
+  --ok-text: #146039;
+  --danger-text: #a81f24;
+  --accent-text: color-mix(in srgb, var(--accent) 45%, #000);
+  --dim-text: #4a525c;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font: 14px/1.5 var(--font-ui);
+  color: var(--text);
+  background: #0f1216;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* ───────── 风景（工作台的底）───────── */
+/* 风景原样铺满、不模糊：面板是玻璃，透出来的是清楚的风景 */
+.scenery-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(1.06) brightness(0.92);
+}
+/* 渐变纱：顶部和底部略压暗，中间很淡——保证面板上的浅色字看得清，同时让风景真的看得见 */
+.scenery-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 10, 14, 0.6) 0%, rgba(8, 10, 14, 0.26) 38%, rgba(8, 10, 14, 0.62) 100%);
+}
+[data-theme="light"] .scenery-bg {
+  filter: saturate(0.9) brightness(1.08);
+}
+[data-theme="light"] .scenery-veil {
+  background: linear-gradient(180deg, rgba(240, 242, 245, 0.78) 0%, rgba(240, 242, 245, 0.5) 38%, rgba(240, 242, 245, 0.8) 100%);
+}
+body:has(.scenery-bg) {
+  background: #000;
+}
+.scenery-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  cursor: pointer;
+  animation: fade-in 0.5s ease;
+}
+.scenery-overlay img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+.scenery-caption {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  cursor: default;
+}
+.scenery-date {
+  font-size: 13px;
+  opacity: 0.85;
+  letter-spacing: 0.04em;
+}
+.scenery-title {
+  /* 字号阶梯（DESIGN 第 3 条）：面板标题档 18，22 不在阶梯上 */
+  font-size: 18px;
+  font-weight: 600;
+  max-width: 60vw;
+  margin: 4px 0 14px;
+}
+.scenery-actions .btn {
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.scenery-credit {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  max-width: 40vw;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: right;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.view-enter {
+  animation: rise-in 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-enter,
+  .popover,
+  .scenery-overlay {
+    animation: none;
+  }
+}
+
+/* ───────── 整体布局 ───────── */
+.app {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  /* 第三行（底部面板）高度由面板自己控制：可以拖、可以收起，所以这里写“由内容决定” */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 18px;
+}
+/* 第一格：顶栏 + 课堂任务条（没打开任务卡时任务条不占位置） */
+.wb-top {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.main {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr) minmax(440px, 37%);
+  gap: 14px;
+  min-height: 0;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  min-width: 0;
+}
+.panel {
+  background: var(--panel);
+  backdrop-filter: blur(28px) saturate(1.2);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.panel-title {
+  font-weight: 600;
+  /* 字号阶梯（DESIGN 第 3 条）：12.5 = 面板正文/辅助档，13 不在阶梯上 */
+  font-size: 12.5px;
+  padding: 10px 12px 6px;
+  letter-spacing: 0.02em;
+}
+.spacer {
+  flex: 1;
+}
+.dim {
+  color: var(--dim);
+}
+.small {
+  font-size: 12px;
+}
+.pad {
+  padding: 12px;
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───────── 按钮 / 输入框 ───────── */
+.btn {
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.05s;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--hover);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  /* 强调色一律校正在中等亮度（readableAccent 钳在 0.55~0.72），白字只有约 3.0:1（R10 实测算式），
+     深字才是这套底色该配的——启动页主按钮、logo 早就是深字 */
+  color: #0b0d12;
+  font-weight: 600;
+}
+.btn.primary:hover {
+  filter: brightness(1.1);
+}
+.btn.danger {
+  color: #ff8f93;
+  border-color: rgba(229, 72, 77, 0.45);
+}
+[data-theme="light"] .btn.danger {
+  color: #c62a2f;
+}
+.btn.sm {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.input {
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 5px 8px;
+  outline: none;
+  min-width: 0;
+}
+.input:focus {
+  border-color: var(--accent);
+}
+.input.sm {
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--dim);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.grow {
+  flex: 1;
+}
+
+/* 键盘焦点一律给一圈强调色描边：原来只有个别控件自带 focus-visible，
+   其余的回落成浏览器默认蓝框（又一个网页感痕迹，R10 #15）；
+   输入框保持自己的边框变色方案，不叠描边 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.input:focus-visible {
+  outline: none;
+}
+
+/* ───────── 顶栏 ───────── */
+.topbar {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 8px 12px;
+  overflow: hidden;
+}
+/* 下拉框和工程名在窄窗口里能让出位置 */
+.topbar .input {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 176px;
+}
+/* 嵌在顶栏里的播放条：宽度跟着窗口伸缩，窄的时候只留按钮（四颗小按钮 + 缝隙至少要 164px）。
+   没有曲单 / 在放内置轻音乐时点不动的键不摆（见 playerDock.css） */
+.topbar .pd-bar {
+  flex: 0 1 310px;
+  min-width: 164px;
+  overflow: visible;
+}
+.topbar .pd-bar-text {
+  flex: 0 1 170px;
+}
+@media (max-width: 1500px) {
+  .topbar .pd-bar-text {
+    flex-basis: 90px;
+  }
+  .topbar .input {
+    max-width: 136px;
+  }
+}
+/* 左上角的标：点它回启动页 */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 2px;
+  padding: 2px 8px 2px 2px;
+  white-space: nowrap;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s;
+}
+.brand:hover {
+  background: var(--hover);
+}
+.brand b {
+  /* 字号阶梯（DESIGN 第 3 条）：控件文字档 14，15 不在阶梯上 */
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+.logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent);
+  /* 强调色一律校正在中等亮度，所以用深色字对比最稳 */
+  color: #0b0d12;
+  font-weight: 800;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+.project-name {
+  width: 150px;
+}
+.sep {
+  width: 1px;
+  height: 22px;
+  background: var(--panel-border);
+  margin: 0 2px;
+  flex: none;
+}
+.tool-btn {
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  width: 32px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+}
+.tool-btn:hover,
+.tool-btn.on {
+  background: var(--hover);
+}
+.tool-btn svg {
+  display: block;
+}
+.toolchip {
+  font-size: 12px;
+  color: var(--dim);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  white-space: nowrap;
+}
+.toolchip.warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.settings {
+  position: relative;
+  display: flex;
+  gap: 4px;
+}
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: 320px;
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  padding: 8px;
+  animation: fade-in 0.15s ease;
+}
+.pop-title {
+  font-size: 11px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 8px 8px 4px;
+}
+.pop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  gap: 1px;
+}
+.pop-item span {
+  font-size: 12px;
+  color: var(--dim);
+}
+.pop-item:hover,
+.pop-item.on {
+  background: var(--hover);
+}
+.pop-item.on b {
+  color: var(--accent);
+}
+.pop-item.radio {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.pop-item.radio span {
+  display: flex;
+  flex-direction: column;
+}
+.pop-item.radio input {
+  accent-color: var(--accent);
+}
+/* 带开关的一行（和 .radio 同一个长相，只是前面是勾选框） */
+.pop-item.switch {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.pop-item.switch span {
+  display: flex;
+  flex-direction: column;
+}
+.pop-item.switch input {
+  accent-color: var(--accent);
+}
+/* 带图标的一行（退出、全屏看风景） */
+.pop-item > svg {
+  flex: none;
+  margin: 2px 6px 0 0;
+  color: var(--dim);
+}
+.pop-item:has(> svg) {
+  flex-direction: row;
+  align-items: center;
+}
+.pop-item:has(> svg) span {
+  display: flex;
+  flex-direction: column;
+}
+/* 设置里只看不点的一块（今日风景的标题和署名） */
+.pop-static {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px 4px;
+  font-size: 13px;
+}
+.pop-static span {
+  font-size: 12px;
+  color: var(--dim);
+}
+/* 设置弹层最上面的“芯工坊 SNCC · 版本 x.y.z” */
+.pop-static.pop-version {
+  padding-bottom: 2px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.pop-slider {
+  display: flex;
+  align-items: center;
+  /* 标签 + 数值占一行、滑杆整行在下面（R2 体检 C12）：320px 的弹层里原来三项挤一行，
+     「面板透不透」「34% 透出风景」会从字中间断成两截 */
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 8px;
+  font-size: 13px;
+}
+.pop-slider input[type="range"] {
+  flex: 1 1 100%;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.pop-slider-value {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 12px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.local-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  flex-wrap: wrap;
+}
+
+
+/* ───────── 左栏 / 中间列的布局（面板自己的长相在 components/*.css 里）───────── */
+/* 元件库和元件参数在左栏里怎么分高度；.props 的高度分配写在 propertiesPanel.css 里 */
+.lib {
+  flex: 1.25 1 0;
+}
+/* 最小窗口（≤700 高，如 1100×640）：左栏高度不够分，元件库要保住一张完整的元件卡（R2 体检 A1，
+   实测列表只剩 20px）。保底 = 收紧后的搜索头约 80px + 列表 150px；「元件参数」空态同档收成标题条
+   （propertiesPanel.css）。两个面板加起来还放不下时，让左栏自己出滚动条，不把别的面板挤坏 */
+@media (max-height: 700px) {
+  .col {
+    overflow-y: auto;
+  }
+  .lib {
+    min-height: 230px;
+  }
+  /* 矮窗口给底部面板封顶（Q37 F2）：面板高度是组件记住的（默认 240），1100×640 那档占 38% 高，
+     右栏编辑器只剩 2.5 行。这里只兜底封到 190px（不低于可拖下限 180），1480×920 / 2560×1440 不受影响；
+     拖动调高照旧能拖，只是拖不过这个顶 */
+  .panel.bottom {
+    max-height: 190px;
+  }
+}
+/* 中间一列是画布上各种浮层（工具条、引脚提示、右键菜单）的定位基准 */
+.center {
+  position: relative;
+}
+/* 画布纸撑满中间一列；纸的颜色、圆角、阴影在 components/canvas.css 里 */
+.canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+/* 画布本身铺满纸（不写的话 SVG 是浏览器默认的 300×150，整张电路会被缩成一小团） */
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* ───────── 右栏两个面板怎么分高度 ───────── */
+/* 代码编辑器的高度分配写在 editor.css；「运行情况」的 flex 留在这里，它的长相在 components/debugPanel.css */
+.debug {
+  flex: 1 1 0;
+}
+
+/* ───────── 底部面板里仍留在全局的规则 ───────── */
+/* 面板的长相在 components/bottomPanel.css；标签页内容区这两条它沿用的是这里的旧规则 */
+.tab-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.tab-body > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ───────── 行内提示（错误边界、各面板里的“出错了 / 注意”）───────── */
+.msg {
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+.msg.error {
+  background: rgba(229, 72, 77, 0.16);
+  color: #ff8f93;
+}
+.msg.warn {
+  background: rgba(224, 165, 45, 0.16);
+  color: var(--warn);
+}
+
+/* 提示条 */
+.exited {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #111418;
+  color: #e9e7e1;
+  font-size: 18px;
+}
+.guard {
+  padding-bottom: 8px;
+}
+/* 出错面板里的技术细节：给老师排查用的小字，学生只要看上面那句人话 */
+.guard-detail {
+  margin: 6px 0 10px;
+  word-break: break-all;
+}
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: #22262d;
+  color: #fff;
+  border-radius: 10px;
+  padding: 9px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  max-width: 70vw;
+  /* 不接鼠标（R2 体检 A3）：提示条压在底部面板内容上，以前条身吃点击，
+     串口输入框要点两下才进去。关闭只认右边的 ×（.notice-close 单独放开） */
+  pointer-events: none;
+  border-left: 4px solid var(--accent);
+  animation: fade-in 0.2s ease;
+}
+.notice-close {
+  pointer-events: auto;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 5px;
+  margin: -3px 0 -3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.notice-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+/* 提示条上的那颗按钮（比如「去合并」）：和 × 一样单独放开鼠标，条身照旧不接 */
+.notice-action {
+  pointer-events: auto;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.2;
+  padding: 3px 10px;
+  margin: -3px 4px -3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.notice-action:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.notice.warn {
+  border-left-color: var(--warn);
+}
+.notice.error {
+  border-left-color: var(--danger);
+}
+/* 浅色主题给白底深字变体（Q37 F15）：提示条原来深浅两套都写死深底，
+   浅色工作台里像突然换了个软件 */
+[data-theme='light'] .notice {
+  background: #ffffff;
+  color: #1d2126;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+[data-theme='light'] .notice-close {
+  color: rgba(0, 0, 0, 0.6);
+}
+[data-theme='light'] .notice-close:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: #1d2126;
+}
+[data-theme='light'] .notice-action {
+  border-color: rgba(0, 0, 0, 0.26);
+  background: rgba(0, 0, 0, 0.05);
+  color: #1d2126;
+}
+[data-theme='light'] .notice-action:hover {
+  color: #0b0d12;
+}
+
+@media (max-width:1760px) {
+  .hide-narrow {
+    display: none;
+  }
+}
+
+@media (max-width: 1280px) {
+  .main {
+    /* 窗口本来就窄：左栏收 16px、右栏从 42% 让到 38%，中间画布多拿约 70px
+       （1100×700 下 341→410，L1 实测算式） */
+    grid-template-columns: 232px minmax(0, 1fr) minmax(400px, 38%);
+  }
+  /* 顶栏在窄窗口里也挤：间距、按钮内边距、输入框宽度一起收 */
+  .topbar {
+    gap: 4px;
+    padding: 8px 8px 8px 10px;
+  }
+  .topbar .btn {
+    padding: 6px 9px;
+  }
+  .topbar .sep {
+    margin: 0 1px;
+  }
+  .topbar .input {
+    max-width: 118px;
+  }
+}
+
+@media (max-width: 1180px) {
+  /* 1100×640 是软件的最小窗口：这一档别再把下拉挤瘪（R2 体检 C14——原来晶振剩「11.0」、
+     模式剩「小」）。三个下拉按「收起时显示的那句」各自留够宽度、不许再缩
+    （select 收起时的宽会按最长的选项算，例程列表里最长的一句 195px，所以要单独给上限）；
+     空间从这些地方省出来：品牌只留「芯」字标（title 提示还在）、实验名输入框收窄
+    （内容左右滚，字不丢）、曲名区留一小段（48px，跑马灯照滚、两端渐隐）。
+     打开/保存一组、按钮、小图标不许再缩（L1 实测：压缩到 33px 时文字贴边互相叠压）。
+     真的放不下时（最小窗口还全屏的无头预览才有）：先缩曲名区（.pd-bar 的 min-width
+     是四颗按钮+音量键的底线 202px），再缩实验名输入框，谁都不许被裁掉半颗 */
+  .topbar .brand b {
+    display: none;
+  }
+  .topbar .project-name {
+    max-width: 64px;
+  }
+  .topbar select.input {
+    flex: 0 0 auto;
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 12.5px;
+  }
+  .topbar select.input:nth-of-type(1) {
+    max-width: 76px; /* 例程… */
+  }
+  .topbar select.input:nth-of-type(2) {
+    max-width: 110px; /* 11.0592 MHz / 22.1184 MHz */
+  }
+  .topbar select.input:nth-of-type(3) {
+    max-width: 72px; /* 小模式 / 大模式 */
+  }
+  .topbar .pd-bar {
+    flex: 0 1 auto;
+    min-width: 202px;
+    gap: 2px;
+    padding: 0 7px;
+  }
+  /* 最小窗口里这一条放不下「· 开」：内置轻音乐开着靠亮色看出来，鼠标停上去的提示里写着 */
+  .topbar .pd-bar .pd-virt-on-txt {
+    display: none;
+  }
+  .topbar .pd-bar-text {
+    flex: 0 1 48px;
+  }
+  .topbar .btn,
+  .topbar .pb-wrap,
+  .topbar .tool-btn,
+  .topbar .settings {
+    flex: none;
+  }
+}
+
+/* ───────── 帮助中心：盖在工作台上的大面板（目录 + 正文）───────── */
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(5, 7, 10, 0.56);
+  animation: fade-in 0.16s ease;
+}
+.help-window {
+  position: relative;
+  width: min(1080px, 100%);
+  height: min(760px, 100%);
+  min-height: 0;
+}
+/* 窗顶伸进右上角窗口按钮区的时候（components/dodgeWindowButtons.ts 量出来，给这层写上 data-dodge 和 --dodge-top）：
+   窗整体落到按钮区下面。以前是按窗口宽度写断点让右边（Q46，1325~1635）：1100 宽的窗 × 整个压在按钮区里
+   （重叠 30×30），1700 宽的大面板又漏了，12-19 换成直接量。 */
+.help-overlay[data-dodge='1'] {
+  padding-top: var(--dodge-top, 92px);
+}
+.help-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.help-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+/* 浅色下白色悬停底几乎看不见（Q37 F14），翻成跟主题走的黑叠加 */
+[data-theme='light'] .help-close:hover {
+  background: var(--hover);
+}
+

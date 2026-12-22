@@ -1,0 +1,233 @@
+/*
+ * 皮肤「a-detail」（更精工）——在默认那套「玻璃工作台」上补精工感，不改风格方向。
+ * 设计意图：默认皮肤控件像网页默认件、三种状态（选中/悬停/焦点）区分弱、强调色没有成体系的用法。
+ * 这套给它补上：
+ *   1) 发丝线统一提亮一档（面板、分隔线、控件描边全跟着变），玻璃面板顶缘加一线极淡的受光；
+ *   2) 焦点系统统一：键盘焦点 = 1px 强调色细线 + 3px 柔光环（看得见、不粗）；输入框保持描边变色方案；
+ *   3) 按钮三态分明：悬停描边提亮、按下微凹、禁用更沉；主按钮给一道「机床倒角」（顶部受光线 + 底部阴影线）；
+ *   4) 选中态一眼分得开：底部页签 / 文件标签 / 分类标签 / 设置弹层选中项，统一「强调色柔底 + 描边」；
+ *   5) 状态灯：运行中 / 暂停的小圆点带同色微光，报错红点也发光，隔着玻璃看得清；
+ *   6) 等宽数字（时间 / 地址 / 百分比）、滚动条只换颜色不换粗细。
+ * 铁律：只动颜色 / 背景 / 阴影 / 描边 / 字重 / 字距，元素位置尺寸与默认一模一样（rect 全等）；
+ *       强调色面积守 DESIGN.md（≤5%）：不加新的常驻强调色面，只把已有的选中态描清楚。
+ * 全部规则挂在 html[data-skin='a-detail'] 下。
+ */
+
+/* ─────────────────────────── 0. 变量：发丝线与悬停统一提亮 ─────────────────────────── */
+
+html[data-skin='a-detail'] {
+  /* 控件描边提亮用（浅色主题在 §10 换成深色线） */
+  --ad-line-strong: rgba(255, 255, 255, 0.24);
+  --ad-line-soft: rgba(255, 255, 255, 0.18);
+  /* 面板边从 .09 提到 .12：分隔线、控件描边全部跟着这一根变量走，玻璃件的棱更清楚 */
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --hover: rgba(255, 255, 255, 0.1);
+  --input-bg: rgba(255, 255, 255, 0.08);
+}
+
+/* ─────────────────────────── 1. 焦点系统：细线 + 柔光环 ─────────────────────────── */
+
+/* 键盘焦点：默认是 2px 实心框（偏「网页默认」），改成 1px 强调色细线 + 一圈柔光环，
+   仪器面板上的「选中通道」的感觉。细线不抢、光环不糊。 */
+html[data-skin='a-detail'] :focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* 输入框维持自己的「描边变色」方案（styles.css 原样），只补光环 */
+html[data-skin='a-detail'] .input:focus-visible {
+  outline: none;
+}
+html[data-skin='a-detail'] .input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ─────────────────────────── 2. 按钮：三态分明 + 主按钮倒角 ─────────────────────────── */
+
+html[data-skin='a-detail'] .btn {
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.05s;
+}
+/* 悬停：底色提亮之外，描边也提亮一档——默认只有底色变化，「能用」这件事不明显 */
+html[data-skin='a-detail'] .btn:hover {
+  background: var(--hover);
+  border-color: var(--ad-line-strong);
+}
+/* 按下：微凹（一道内阴影），配合原有的下沉 1px */
+html[data-skin='a-detail'] .btn:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+/* 禁用：比默认（opacity .45）再沉一点，跟描边提亮后的可用按钮拉开 */
+html[data-skin='a-detail'] .btn:disabled {
+  opacity: 0.4;
+}
+
+/* 主按钮「编译并运行」：机床按键的倒角——顶部一线受光、底部一线阴影，实心强调色不动 */
+html[data-skin='a-detail'] .btn.primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+html[data-skin='a-detail'] .btn.primary:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+/* 主按钮拿到键盘焦点时：倒角和光环并存 */
+html[data-skin='a-detail'] .btn.primary:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 3px var(--accent-soft);
+}
+/* 左上角的标（logo 方块）跟主按钮同一道倒角，全界面强调色件只有一种「做法」 */
+html[data-skin='a-detail'] .logo {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* ─────────────────────────── 3. 图标钮（顶栏设置这类 32×30）：选中态看得见 ─────────────────────────── */
+
+html[data-skin='a-detail'] .tool-btn {
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-skin='a-detail'] .tool-btn:hover {
+  border-color: var(--ad-line-strong);
+}
+/* 弹层开着时（.on）默认和悬停一个样；改成「选中」：强调色柔底 + 描边 */
+html[data-skin='a-detail'] .tool-btn.on {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* ─────────────────────────── 4. 标签页选中态：一眼分得开 ─────────────────────────── */
+
+/* 底部面板页签：默认柔底 + 35% 描边偏糊；改成柔底加深、描边到 55%，再给页签底缘一道 2px
+   强调色内嵌线（box-shadow 画，不占布局）——三重信号，收起键盘也能一眼点对 */
+html[data-skin='a-detail'] .bottom .tab.on {
+  background: color-mix(in srgb, var(--accent) 17%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+/* 元件库分类标签：把「全强度描边」统一成同一档 55%，跟底部页签一个语言 */
+html[data-skin='a-detail'] .plib-tab[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+/* 编辑器文件标签（main.c）：当前文件 = 左缘 2px 强调色条 + 描边微染，像当前行标记的做法 */
+html[data-skin='a-detail'] .ed-tab {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* ─────────────────────────── 5. 状态灯：运行 / 暂停 / 报错带微光 ─────────────────────────── */
+
+/* 编辑器栏的运行状态胶囊：圆点颜色是现成的 --ok / --warn，这里只给「正在动」的状态加同色微光 */
+html[data-skin='a-detail'] .run-badge.run::before {
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ok) 80%, transparent);
+}
+html[data-skin='a-detail'] .run-badge.pause::before {
+  box-shadow: 0 0 6px color-mix(in srgb, var(--warn) 80%, transparent);
+}
+/* 运行情况面板：口线高亮位、变量灯、报错角标，同一档微光 */
+html[data-skin='a-detail'] .chip.on {
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+html[data-skin='a-detail'] .bits i.hi {
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+html[data-skin='a-detail'] .bottom .badge.dot {
+  box-shadow: 0 0 6px color-mix(in srgb, var(--danger) 60%, transparent);
+}
+
+/* ─────────────────────────── 6. 玻璃面板：顶缘一线受光 ─────────────────────────── */
+
+/* 毛玻璃面板顶缘加 1px 极淡高光（box-shadow 画在框内，不动布局）：
+   玻璃桌面的「厚度感」，分隔线提亮后面板不至于糊成一片 */
+html[data-skin='a-detail'] .panel {
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+/* ─────────────────────────── 7. 面板标题：字距统一 ─────────────────────────── */
+
+/* 两处面板标题（12.5 的 .panel-title、14 的 .props-title）统一 0.05em 字距：
+   中文字距拉开一点点就有「面板铭牌」的感觉；只动字距，字号不动 */
+html[data-skin='a-detail'] .panel-title {
+  letter-spacing: 0.05em;
+}
+html[data-skin='a-detail'] .props-title {
+  letter-spacing: 0.05em;
+}
+
+/* ─────────────────────────── 8. 等宽数字：时间 / 地址 / 百分比对齐 ─────────────────────────── */
+
+html[data-skin='a-detail'] .debug-head b,
+html[data-skin='a-detail'] .dbg-kv b,
+html[data-skin='a-detail'] .dbg-port-hex b,
+html[data-skin='a-detail'] .dbg-var-value,
+html[data-skin='a-detail'] .bp-time,
+html[data-skin='a-detail'] .bp-pct,
+html[data-skin='a-detail'] .bp-times,
+html[data-skin='a-detail'] .bp-hist-time,
+html[data-skin='a-detail'] .bp-hist-dur,
+html[data-skin='a-detail'] .ed-pos {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─────────────────────────── 9. 滚动条：只换颜色，不换粗细 ─────────────────────────── */
+
+/* scrollbar-color 只动颜色（Chromium 121+）：拇指半透、轨道全透——细滚动条压在玻璃上不抢戏。
+   不写 scrollbar-width / ::-webkit-scrollbar 尺寸，滚动条占的宽窄与默认一致 */
+html[data-skin='a-detail'],
+html[data-skin='a-detail'] * {
+  scrollbar-color: color-mix(in srgb, var(--text) 26%, transparent) transparent;
+}
+
+/* ─────────────────────────── 10. 浅色主题 ─────────────────────────── */
+
+html[data-skin='a-detail'][data-theme='light'] {
+  --ad-line-strong: rgba(0, 0, 0, 0.24);
+  --ad-line-soft: rgba(0, 0, 0, 0.18);
+  --panel-border: rgba(0, 0, 0, 0.14);
+  --hover: rgba(0, 0, 0, 0.07);
+  --input-bg: rgba(0, 0, 0, 0.05);
+}
+/* 浅色玻璃上顶缘高光没有意义，回落到默认阴影 */
+html[data-skin='a-detail'][data-theme='light'] .panel {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+/* 按下微凹在浅色下用淡一点的影 */
+html[data-skin='a-detail'][data-theme='light'] .btn:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+/* ─────────────────────────── 11. 设置弹层里的色块 ─────────────────────────── */
+
+/* 「外观」选肤列表里这块皮肤的小色块：默认那块玻璃 + 一粒强调色（这套＝在默认玻璃上加精工）。
+   这条不挂在 html[data-skin] 下是故意的：选肤列表在任何皮肤下都要显示全部色块，
+   类名 skin-swatch-a-detail 只会出现在 a-detail 自己那一格上，不会碰到别人 */
+.skin-swatch-a-detail {
+  --swatch-a: #1b2230;
+  --swatch-b: #33475c;
+  --swatch-dot: #2aa876;
+}
+
+/* ─────────────────────────── 12. 尊重系统的「减少动态效果」 ─────────────────────────── */
+
+/* 状态微光是静态 box-shadow，没有动画要关；这里只把焦点光环的过渡关掉 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin='a-detail'] .btn,
+  html[data-skin='a-detail'] .tool-btn {
+    transition: none;
+  }
+}

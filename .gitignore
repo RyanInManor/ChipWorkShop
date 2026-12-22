@@ -1,0 +1,39 @@
+# 依赖和生成物
+node_modules/
+dist/
+build/
+bin/
+obj/
+tmp/
+__pycache__/
+*.log
+*.old-*
+
+# 桌面窗口程序的生成物，和自己解包进来的 WebView2 运行库（做法见 README）
+desktop/lib/
+desktop/stage/
+desktop/launcher/
+
+# 工作记录和私人的东西
+work/
+music-local/
+NOTES.md
+
+# 出包产物不在仓库里。releases/notes.md 是编进界面的更新说明，要带着
+# （这两行要排在上面 NOTES.md 的后面才管用：Windows 上 git 认大小写不严）
+releases/*
+!releases/notes.md
+
+# 三个运行时（Node / SDCC / Python + stcgal）不在仓库里
+tools/node/
+tools/sdcc/
+tools/python/
+
+# 曲子的音频不在仓库里
+music/*.mp3
+music/*.m4a
+music/*.ogg
+music/*.flac
+music/*.wav
+
+/.sncc-public

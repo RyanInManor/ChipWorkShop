@@ -1,0 +1,270 @@
+/* 全局搜索面板（Ctrl+K）。颜色只用 styles.css 里现成的变量，深浅两套主题都成立；
+   动效一条 160ms（DESIGN.md），分组标题全大写小字，类名前缀 gs-。 */
+
+.gs-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.gs-input-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.gs-input-icon {
+  flex: none;
+  color: var(--dim);
+}
+
+.gs-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--popover-text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  outline: none;
+}
+
+.gs-input::placeholder {
+  color: var(--dim);
+  opacity: 0.8;
+}
+
+.gs-kbd {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 2px 7px;
+  letter-spacing: 0.04em;
+}
+
+.gs-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 14px 10px; /* 左右 8 → 14（Q37 F8）：结果行的悬停底色以前离窗边只有 8px */
+}
+
+.gs-label {
+  padding: 10px 10px 4px;
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+}
+
+.gs-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--popover-text);
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: background 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gs-row:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.gs-row-sel {
+  background: var(--accent-soft);
+}
+
+.gs-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gs-title {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-sub {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--dim-text); /* 次要文字走 -text 档（Q37 F1 同族）：浅色下 --dim 只有 4.3:1 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-tag {
+  flex: none;
+  font-size: 11px;
+  color: var(--dim-text); /* 同 gs-sub（Q37 F1 同族，浅色 4.3:1） */
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.gs-footer {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--panel-border);
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.gs-footer-keys {
+  letter-spacing: 0.03em;
+}
+
+.gs-empty {
+  padding: 28px 18px;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ───────────── 题目展开（搜着学：题干 + 答案 + 解析，不离开搜索面板） ───────────── */
+
+.gs-quiz {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.gs-quiz-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.gs-quiz-meta span {
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.gs-quiz-stem {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.gs-opts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gs-opt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gs-opt-text {
+  min-width: 0;
+}
+
+.gs-opt-ok {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.gs-opt-mark {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--dim);
+}
+
+.gs-opt-ok .gs-opt-mark {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.gs-opt-tag {
+  margin-left: auto;
+  flex: none;
+  font-size: 11px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.gs-explain {
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--hover);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.gs-explain-label {
+  display: block;
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.gs-back {
+  align-self: flex-start;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--popover-text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: background 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gs-back:hover {
+  background: var(--hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-row,
+  .gs-opt,
+  .gs-back {
+    transition: none;
+  }
+}

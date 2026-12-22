@@ -1,0 +1,11 @@
+{
+  "name": "@sncc/keil2sdcc",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "SNCC 的编译前端：把课本上的 Keil C51 写法自动转换成 SDCC 能编的源码，并把 SDCC 报错翻成中文",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

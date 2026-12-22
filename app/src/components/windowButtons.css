@@ -1,0 +1,107 @@
+/* 全屏时右上角的三颗：窗口没有标题栏，它们就是标题栏。做成系统那三颗的样子——通到窗口上边和右边的窄长条，
+   左边一条分隔线把它和帮助 / 主题这些工具按钮分开（以前混在一起，「退出全屏 ⤢」和「关闭 ×」容易点错） */
+.win-btns {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  height: auto;
+  /* 顶栏自己有内边距：用负的外边距让按钮顶到窗口边上去（数字和 .topbar 的内边距对应） */
+  margin: -8px -10px -8px 6px;
+  padding-left: 6px;
+  border-left: 1px solid var(--panel-border, rgba(255, 255, 255, 0.09));
+}
+.win-btn {
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.win-btn svg {
+  display: block;
+  opacity: 0.9;
+}
+.win-btn:hover {
+  background: var(--hover);
+}
+.win-btn:hover svg {
+  opacity: 1;
+}
+.win-btn:active {
+  background: var(--hover);
+  opacity: 0.7;
+}
+.win-btn.win-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+/* 小窗口时的「全屏」：一颗带字的普通按钮。带字是为了不和系统标题栏的「□」混淆；
+   放在离右上角远一点的地方，不和标题栏的「— □ ×」摞在一起 */
+.win-fullscreen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.09));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease;
+}
+.win-fullscreen:hover {
+  background: var(--hover);
+}
+.win-fullscreen svg {
+  display: block;
+}
+
+/* 启动页：右上角是时钟的地方。按钮平时隐形，鼠标移到这个角上（或者用 Tab 键把焦点移进去）才浮出来，
+   浮出来的是一整块不透明的深色小板，把时钟整个盖住（只盖半截的话时间数字会和按钮叠在一起） */
+.win-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 260px;
+  height: 84px;
+  z-index: 5;
+}
+.win-corner .win-btns {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 0 0 64px;
+  border-left: 0;
+  width: 202px;
+  height: 76px;
+  align-items: flex-start;
+  background: #14171e;
+  color: #e8eaf0;
+  border-radius: 0 0 0 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.win-corner .win-btn {
+  height: 44px;
+}
+.win-corner:hover .win-btns,
+.win-corner:focus-within .win-btns {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .win-corner .win-btns {
+    transition: none;
+  }
+}

@@ -1,0 +1,1229 @@
+/*
+ * 皮肤「极简线框」（skin-line）——把界面从"风景照片 + 毛玻璃圆角"改成一张摊在桌上的工程图纸。
+ *
+ * 设计语言：
+ *   米灰 / 浅暖灰的纸底，1px 发丝线划分区域，几乎不用色块；大量留白；
+ *   极淡的点阵网格铺在纸下；强调色只有一个（暗赭），只出现在极小面积上；
+ *   标签一律小字号 + 字距略开（字号不小于原样式）；圆角一律收到 2px；
+ *   代码编辑器是一块明显更深的"墨色"面板（Monaco 本身就是深色主题，正好沉在里面）。
+ *
+ * 生效方式（app/src/skins/index.ts）：网址带 ?skin=line，或本机存储 sncc.skin=line。
+ * 本文件只改外观：不新增文字（content 只画线）、不改结构、不改交互。
+ * prefers-reduced-motion: 所有新增动画/脉动全部关掉。
+ *
+ * 注意：App.tsx 会把 --accent / --accent-soft / --accent-glow（跟风景走）和 --panel-alpha
+ * 写成 <html> 上的内联样式，所以这几个变量在这里要用 !important 压住内联值。
+ */
+
+/* ─────────────────────────── 设计令牌 ─────────────────────────── */
+
+html[data-skin='line'] {
+  color-scheme: light; /* 纸是浅色的：滚动条、原生下拉列表跟着用浅色 */
+
+  /* 强调色：暗赭。面积只给到文字、细线、小标 */
+  --accent: #95542e !important;
+  --accent-soft: rgba(149, 84, 46, 0.1) !important;
+  --accent-glow: rgba(149, 84, 46, 0.26) !important;
+
+  /* 功能色按纸面校过对比度（深色字版本），不是网页上那种高饱和 */
+  --warn: #8a6a14;
+  --danger: #b3383c;
+  --ok: #35783e;
+
+  /* 墨与纸 */
+  --text: #262420;
+  --dim: #6e675a;
+
+  /* 面板透不透的滑块在这里失效：纸就是不透明的 */
+  --panel-alpha: 1 !important;
+  --panel: #f4f1e8 !important;
+  --panel-solid: #f4f1e8 !important;
+  --panel-border: rgba(38, 35, 28, 0.3);
+
+  --popover-bg: #f7f4ec;
+  --popover-text: #262420;
+  --popover-border: rgba(38, 35, 28, 0.3);
+
+  --hover: rgba(38, 35, 28, 0.06);
+  --input-bg: rgba(38, 35, 28, 0.045);
+
+  /* 元件缩略图的纸底（画布同色） */
+  --sheet: #f6f5ef;
+
+  /* 皮肤自用 */
+  --ink: #2b2823;            /* 按钮悬停时的填充色（墨） */
+  --paper: #f4f1e8;          /* 面板纸 */
+  --paper-bright: #f7f4ec;   /* 浮层纸（比面板略亮半档） */
+  --page: #e9e4d8;           /* 桌面纸（最底一层，略深） */
+  --editor-ink: #14171d;     /* 墨色面板（和 Monaco 的 editor.background 一致） */
+  --radius: 2px;
+}
+
+/* ─────────────────────────── 桌面纸（最底层） ─────────────────────────── */
+
+/* 工作台底下不再铺风景：一张米灰图纸 + 极淡点阵 */
+html[data-skin='line'] .scenery-bg,
+html[data-skin='line'] .scenery-veil {
+  display: none;
+}
+html[data-skin='line'] body {
+  background-color: var(--page);
+  background-image: radial-gradient(rgba(38, 35, 28, 0.09) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+}
+html[data-skin='line'] body:has(.scenery-bg) {
+  background-color: var(--page);
+  background-image: radial-gradient(rgba(38, 35, 28, 0.09) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+}
+
+/* ─────────────────────────── 面板：发丝线 + 直角 ─────────────────────────── */
+
+html[data-skin='line'] .panel {
+  position: relative;
+  background: var(--panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+/* 面板标题：标注式——前面一截暗赭短线，字距略开 */
+html[data-skin='line'] .panel-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+html[data-skin='line'] .panel-title::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  background: var(--accent);
+  margin-right: 8px;
+  transform: translateY(-4px);
+}
+
+/* 桌面上摊开的图纸不投影；只有浮层留一点很浅的影子（见浮层段） */
+
+/* ─────────────────────────── 按钮 / 输入框：线框，悬停填充 ─────────────────────────── */
+
+html[data-skin='line'] .btn {
+  border: 1px solid rgba(38, 35, 28, 0.42);
+  background: transparent;
+  color: var(--text);
+  border-radius: 2px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+  white-space: nowrap;
+}
+html[data-skin='line'] .btn:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #f2eee3;
+}
+html[data-skin='line'] .btn:active {
+  transform: translateY(1px);
+}
+html[data-skin='line'] .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--text);
+}
+html[data-skin='line'] .btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #f7f2e9;
+  font-weight: 600;
+}
+html[data-skin='line'] .btn.primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, #1c130a);
+  border-color: transparent;
+  color: #f7f2e9;
+}
+html[data-skin='line'] .btn.danger {
+  color: var(--danger);
+  border-color: rgba(179, 56, 60, 0.5);
+}
+html[data-skin='line'] .btn.danger:hover {
+  background: rgba(179, 56, 60, 0.08);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+html[data-skin='line'] [data-theme='light'] .btn.danger {
+  color: var(--danger);
+}
+html[data-skin='line'] .btn.sm {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+html[data-skin='line'] .input {
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  border-radius: 2px;
+  padding: 5px 8px;
+  outline: none;
+  min-width: 0;
+}
+html[data-skin='line'] .input:focus {
+  border-color: var(--accent);
+}
+html[data-skin='line'] .input.sm {
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+/* 键盘焦点：细线框 + 略宽的离边距（比默认的粗框更像图纸上的标注圈） */
+html[data-skin='line'] :focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+html[data-skin='line'] .input:focus-visible {
+  outline: none;
+}
+
+/* ─────────────────────────── 顶栏 ─────────────────────────── */
+
+html[data-skin='line'] .brand {
+  border-radius: 2px;
+}
+/* 标：细线方框里一个赭字，不再是一块色 */
+html[data-skin='line'] .logo {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 2px;
+  font-weight: 700;
+}
+html[data-skin='line'] .sep {
+  background: var(--panel-border);
+}
+html[data-skin='line'] .tool-btn {
+  border: 1px solid rgba(38, 35, 28, 0.42);
+  background: transparent;
+  border-radius: 2px;
+}
+html[data-skin='line'] .tool-btn:hover {
+  background: var(--hover);
+}
+html[data-skin='line'] .tool-btn.on {
+  background: var(--hover);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* 版本 / 工具状态：页码式小字（等宽数字 + 字距） */
+html[data-skin='line'] .toolchip {
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  border-radius: 2px;
+  border: 1px solid var(--panel-border);
+  color: var(--dim);
+  background: transparent;
+}
+html[data-skin='line'] .toolchip.warn {
+  color: var(--warn);
+  border-color: rgba(138, 106, 20, 0.55);
+}
+
+/* ─────────────────────────── 右上角窗口按钮：像系统标题栏的三颗 ─────────────────────────── */
+
+/* 和左边的帮助 / 设置按钮之间隔一条发丝线；三颗连成一条贴着窗口上缘的窄带 */
+html[data-skin='line'] .win-btns {
+  border-left: 1px solid var(--panel-border);
+  background: rgba(38, 35, 28, 0.035);
+}
+html[data-skin='line'] .win-btn {
+  border-radius: 0;
+  transition: background-color 0.12s ease;
+}
+html[data-skin='line'] .win-btn:hover {
+  background: rgba(38, 35, 28, 0.1);
+}
+/* 关闭是特别的：前面再一条缝，悬停整格变红 */
+html[data-skin='line'] .win-btn.win-close {
+  border-left: 1px solid var(--panel-border);
+}
+html[data-skin='line'] .win-btn.win-close:hover {
+  background: #c0392b;
+  color: #fff;
+}
+/* 小窗口时的「⛶ 全屏」带字按钮 */
+html[data-skin='line'] .win-fullscreen {
+  border-radius: 2px;
+  letter-spacing: 0.04em;
+}
+
+/* 启动页上浮出来的那一条：图纸边上的纸条（盖住时钟），不再是深色圆角小板 */
+html[data-skin='line'] .win-corner .win-btns {
+  background: var(--paper-bright);
+  color: var(--text);
+  border-left: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--panel-border);
+  border-radius: 0;
+  box-shadow: 0 6px 18px rgba(40, 35, 25, 0.14);
+}
+html[data-skin='line'] .win-corner .win-btn:hover {
+  background: rgba(38, 35, 28, 0.08);
+}
+html[data-skin='line'] .win-corner .win-btn.win-close:hover {
+  background: #c0392b;
+}
+
+/* ─────────────────────────── 浮层（右键菜单 / 设置 / 视图菜单 / 气泡） ─────────────────────────── */
+
+html[data-skin='line'] .popover {
+  background: var(--paper-bright);
+  border: 1px solid var(--popover-border);
+  border-radius: 2px;
+  box-shadow: 0 12px 32px rgba(40, 35, 25, 0.16);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-skin='line'] .pop-title {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--dim);
+}
+html[data-skin='line'] .pop-item {
+  border-radius: 2px;
+}
+html[data-skin='line'] .pop-item:hover {
+  background: var(--hover);
+}
+/* 选中项：细线框（四角短线的复杂版留给画布和卡片，菜单里用安静的描边） */
+html[data-skin='line'] .pop-item.on {
+  background: rgba(38, 35, 28, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(38, 35, 28, 0.28);
+}
+html[data-skin='line'] .pop-item.on b {
+  color: var(--accent);
+}
+html[data-skin='line'] .pop-static.pop-version {
+  border-bottom: 1px solid var(--panel-border);
+}
+html[data-skin='line'] .pop-slider input[type='range'],
+html[data-skin='line'] .pop-item.radio input,
+html[data-skin='line'] .pop-item.switch input {
+  accent-color: var(--accent);
+}
+
+/* 编辑器右上角的「视图」小菜单：虽然是浅色浮层，但长在墨色面板里，边线和文字要按纸面配 */
+html[data-skin='line'] .ed-menu {
+  border-color: rgba(38, 35, 28, 0.3);
+  --text: #262420;
+  --dim: #6e675a;
+  --hover: rgba(38, 35, 28, 0.06);
+}
+html[data-skin='line'] .ed-menu-label {
+  letter-spacing: 0.08em;
+}
+html[data-skin='line'] .ed-size,
+html[data-skin='line'] .ed-view-btn {
+  border-radius: 2px;
+}
+
+/* 画布上的提示气泡 / 右键菜单 */
+html[data-skin='line'] .canvas-tip {
+  border-radius: 2px;
+  box-shadow: 0 10px 28px rgba(40, 35, 25, 0.18);
+}
+html[data-skin='line'] .canvas-menu {
+  border-radius: 2px;
+  box-shadow: 0 12px 32px rgba(40, 35, 25, 0.18);
+}
+html[data-skin='line'] .canvas-menu button {
+  border-radius: 2px;
+}
+html[data-skin='line'] .canvas-hint {
+  border-radius: 2px;
+}
+
+/* 编辑器右键菜单（挂在 body 上） */
+html[data-skin='line'] .ed-ctx {
+  border-radius: 2px;
+  background: var(--paper-bright);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-skin='line'] .ed-ctx-item {
+  border-radius: 2px;
+}
+html[data-skin='line'] .ed-ctx-item:hover:not(:disabled) {
+  background: var(--hover);
+}
+html[data-skin='line'] .ed-ctx-sep {
+  background: var(--panel-border);
+}
+
+/* 元件库悬停介绍卡 */
+html[data-skin='line'] .plib-tip {
+  border-radius: 2px;
+  background: var(--paper-bright);
+  box-shadow: 0 12px 32px rgba(40, 35, 25, 0.16);
+}
+
+/* 音乐音量小浮层 */
+html[data-skin='line'] .pd-volpop {
+  border-radius: 2px;
+  background: var(--paper-bright);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ─────────────────────────── 元件库 ─────────────────────────── */
+
+html[data-skin='line'] .plib-head {
+  border-bottom: 1px solid var(--panel-border);
+}
+html[data-skin='line'] .plib-tab {
+  border-radius: 2px;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  letter-spacing: 0.02em;
+}
+html[data-skin='line'] .plib-tab:hover {
+  background: var(--hover);
+}
+html[data-skin='line'] .plib-tab[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+html[data-skin='line'] .plib-cat {
+  letter-spacing: 0.12em;
+}
+html[data-skin='line'] .plib-card {
+  border-radius: 2px;
+  border-color: var(--panel-border);
+  background: rgba(38, 35, 28, 0.02);
+  transition:
+    background-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* 悬停 = 细线框 + 四角短线（像图纸上被圈起来的零件） */
+html[data-skin='line'] .plib-card:hover,
+html[data-skin='line'] .plib-card:focus-visible {
+  background: rgba(149, 84, 46, 0.05);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(38, 35, 28, 0.4);
+  background-image:
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-size:
+    7px 1px, 1px 7px,
+    7px 1px, 1px 7px,
+    7px 1px, 1px 7px,
+    7px 1px, 1px 7px;
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+}
+html[data-skin='line'] .plib-thumb {
+  border-radius: 2px;
+  border: 1px solid rgba(38, 35, 28, 0.16);
+}
+
+/* ─────────────────────────── 元件参数面板 ─────────────────────────── */
+
+html[data-skin='line'] .pp-card {
+  background: rgba(38, 35, 28, 0.03);
+  border-radius: 2px;
+}
+html[data-skin='line'] [data-theme='light'] .pp-card {
+  background: rgba(38, 35, 28, 0.03);
+}
+html[data-skin='line'] .pp-card-title {
+  letter-spacing: 0.08em;
+}
+html[data-skin='line'] .props-body .input {
+  border-radius: 2px;
+}
+html[data-skin='line'] .pp-flip .btn {
+  border-radius: 2px;
+}
+
+/* ─────────────────────────── 代码编辑器：墨色面板 ─────────────────────────── */
+
+/* 编辑器所在的一块整体沉成"墨色"，和四周的纸形成对比；Monaco 本来就是深色主题，正好融进面板 */
+html[data-skin='line'] .editor-panel {
+  background: var(--editor-ink);
+  border: 1px solid #0e1014;
+  border-radius: 2px;
+  /* 墨色面板内部的字、线、悬停换成"纸上写字"的反色版本（自定义属性沿子树生效） */
+  --text: #e8e5dd;
+  --dim: #a49e91;
+  --panel-border: rgba(232, 229, 221, 0.16);
+  --hover: rgba(232, 229, 221, 0.08);
+  --input-bg: rgba(232, 229, 221, 0.07);
+  --warn: #c9a23a;
+  --ok: #5da266;
+  --danger: #e06c66;
+}
+html[data-skin='line'] .editor-bar {
+  background: rgba(232, 229, 221, 0.03);
+  border-bottom: 1px solid var(--panel-border);
+}
+html[data-skin='line'] .ed-tab {
+  border-radius: 2px;
+  background: rgba(232, 229, 221, 0.04);
+}
+html[data-skin='line'] .ed-dot.dirty {
+  box-shadow: 0 0 4px rgba(201, 162, 58, 0.5);
+}
+/* 运行状态徽标：线框 + 文字；运行中只有极细微的呼吸 */
+html[data-skin='line'] .run-badge {
+  background: transparent;
+  letter-spacing: 0.04em;
+}
+html[data-skin='line'] .run-badge.ready {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  background: transparent;
+}
+html[data-skin='line'] .run-badge.run {
+  color: #d9ead9;
+  background: rgba(93, 162, 102, 0.18);
+  border-color: var(--ok);
+}
+html[data-skin='line'] .run-badge.pause {
+  color: var(--warn);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin='line'] .run-badge.run {
+    animation: sncc-breath 2.4s ease-in-out infinite;
+  }
+}
+@keyframes sncc-breath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+html[data-skin='line'] .ed-pill {
+  border-radius: 2px;
+  background: transparent;
+}
+html[data-skin='line'] .ed-pill.ok {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  background: transparent;
+}
+html[data-skin='line'] .ed-pill.warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+  background: transparent;
+}
+html[data-skin='line'] .ed-pill.err {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  background: transparent;
+}
+html[data-skin='line'] .ed-view-btn {
+  border-radius: 2px;
+}
+html[data-skin='line'] .ed-view-btn.open {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+html[data-skin='line'] .ed-size {
+  border-radius: 2px;
+}
+html[data-skin='line'] .ed-size.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+html[data-skin='line'] .ed-keys,
+html[data-skin='line'] .ed-pos {
+  background: rgba(10, 12, 16, 0.55);
+  border: 1px solid rgba(232, 229, 221, 0.14);
+  border-radius: 2px;
+  color: var(--dim);
+  letter-spacing: 0.03em;
+}
+/* 墨色面板上的极淡扫描线：几乎看不见，只是让黑里有一点"机器"的质感（不影响读代码）
+   12-19：编辑器面板不再裁切（补全菜单要能伸出面板），这一层自己跟着面板收圆角 */
+html[data-skin='line'] .editor-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.016) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* ─────────────────────────── 运行情况（调试面板） ─────────────────────────── */
+
+html[data-skin='line'] .dbg-sec {
+  background: rgba(38, 35, 28, 0.03);
+  border-radius: 2px;
+}
+html[data-skin='line'] [data-theme='light'] .dbg-sec {
+  background: rgba(38, 35, 28, 0.03);
+}
+html[data-skin='line'] .dbg-sec-head {
+  letter-spacing: 0.1em;
+  border-radius: 2px;
+}
+html[data-skin='line'] .chip {
+  border-radius: 2px;
+}
+html[data-skin='line'] .chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #f7f2e9;
+}
+html[data-skin='line'] .bits i {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bits i.hi {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #f7f2e9;
+}
+/* 状态点不再发光：纸上只留颜色本身 */
+html[data-skin='line'] .pp-run-on .pp-dot,
+html[data-skin='line'] .pp-run-err .pp-dot {
+  box-shadow: none;
+}
+
+/* ─────────────────────────── 底部面板（标签页） ─────────────────────────── */
+
+/* 标签 = 图纸索引：选中的在下面压一条暗赭短线，不再用药丸色块 */
+html[data-skin='line'] .bottom .tabs {
+  border-bottom: 1px solid var(--panel-border);
+}
+html[data-skin='line'] .bottom .tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 12px 4px;
+  letter-spacing: 0.02em;
+}
+html[data-skin='line'] .bottom .tab:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+html[data-skin='line'] .bottom .tab.on {
+  background: transparent;
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+html[data-skin='line'] .bottom .badge {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .badge.bad {
+  background: var(--danger);
+  color: #fff;
+}
+html[data-skin='line'] .bottom .badge.warn {
+  background: var(--warn);
+  color: #fff;
+}
+html[data-skin='line'] .bottom .badge.info {
+  background: transparent;
+  color: var(--dim);
+  border: 1px solid var(--panel-border);
+}
+html[data-skin='line'] .bottom .bp-fold {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .bp-tools-label {
+  letter-spacing: 0.08em;
+}
+/* 串口帮助条：细线 + 左侧一线赭 */
+html[data-skin='line'] .bottom .serial-help {
+  background: rgba(149, 84, 46, 0.06);
+  border: 1px solid rgba(149, 84, 46, 0.35);
+  border-left: 2px solid var(--accent);
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .serial-line .tag {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .serial-line.me {
+  color: #3a6ea5;
+}
+html[data-skin='line'] .bottom .serial-line.me .tag {
+  color: #3a6ea5;
+  border-color: color-mix(in srgb, #3a6ea5 45%, transparent);
+}
+html[data-skin='line'] .bottom .build-summary a {
+  color: #3a6ea5;
+}
+html[data-skin='line'] .bottom .diag.note .sev {
+  color: #3a6ea5;
+}
+html[data-skin='line'] .bottom .diag {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .bp-line-jump {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .bp-cmp {
+  border-radius: 2px;
+  background: rgba(38, 35, 28, 0.04);
+}
+html[data-skin='line'] .bottom .bp-cmp-label {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .raw pre {
+  border-radius: 2px;
+  border: 1px solid var(--panel-border);
+  background: rgba(38, 35, 28, 0.04);
+}
+html[data-skin='line'] .bottom .bp-card {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .bp-hist-row {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .bp-hist-status {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .bp-times {
+  border-radius: 2px;
+}
+html[data-skin='line'] .bottom .bp-progress,
+html[data-skin='line'] .bottom .bar {
+  border-radius: 1px;
+}
+
+/* ─────────────────────────── 画布（图纸本身） ─────────────────────────── */
+
+html[data-skin='line'] .canvas-wrap {
+  border-radius: 2px;
+  border: 1px solid rgba(38, 35, 28, 0.36);
+  box-shadow: none;
+}
+html[data-skin='line'] .canvas-stats {
+  /* 左上角统计：不再用药丸，改成图纸角落的标注小字 */
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  border-bottom: 1px solid rgba(38, 35, 28, 0.28);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 2px 2px 3px;
+  letter-spacing: 0.06em;
+}
+html[data-skin='line'] .canvas-tools {
+  background: rgba(247, 244, 236, 0.94);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(38, 35, 28, 0.3);
+  border-radius: 2px;
+  box-shadow: 0 6px 18px rgba(40, 35, 25, 0.14);
+}
+html[data-skin='line'] .canvas-tools button {
+  border-radius: 2px;
+}
+html[data-skin='line'] .canvas-tools-sep {
+  background: rgba(38, 35, 28, 0.2);
+}
+
+/* 画布上跟强调色有关的形状统一成暗赭 */
+html[data-skin='line'] .part-sel-box {
+  fill: rgba(149, 84, 46, 0.07);
+}
+html[data-skin='line'] .hit-area {
+  fill: rgba(149, 84, 46, 0.07);
+}
+html[data-skin='line'] .hit-area:hover {
+  fill: rgba(149, 84, 46, 0.18);
+}
+
+/* ─────────────────────────── 提示条 / 行内提示 ─────────────────────────── */
+
+html[data-skin='line'] .notice {
+  background: var(--paper-bright);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 10px 28px rgba(40, 35, 25, 0.2);
+}
+html[data-skin='line'] .notice.warn {
+  border-left-color: var(--warn);
+}
+html[data-skin='line'] .notice.error {
+  border-left-color: var(--danger);
+}
+html[data-skin='line'] .msg {
+  border-radius: 2px;
+}
+html[data-skin='line'] .msg.error {
+  background: rgba(179, 56, 60, 0.08);
+  color: #9c3438;
+}
+html[data-skin='line'] .msg.warn {
+  background: rgba(138, 106, 20, 0.08);
+  color: #6f5510;
+}
+html[data-skin='line'] .bottom .msg.error {
+  background: rgba(179, 56, 60, 0.08);
+  color: #9c3438;
+}
+html[data-skin='line'] .bottom .msg.warn {
+  background: rgba(138, 106, 20, 0.08);
+  color: #6f5510;
+}
+html[data-skin='line'] .exited {
+  background: var(--page);
+  color: var(--text);
+}
+
+/* ─────────────────────────── 实验对话框 / 确认框 ─────────────────────────── */
+
+html[data-skin='line'] .pj-overlay {
+  background: rgba(30, 27, 21, 0.46);
+}
+html[data-skin='line'] .pj-dialog {
+  border-radius: 2px;
+  background: var(--paper-bright);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--popover-border);
+  box-shadow: 0 16px 40px rgba(40, 35, 25, 0.22);
+}
+html[data-skin='line'] .pj-input,
+html[data-skin='line'] .pj-btn,
+html[data-skin='line'] .pj-close,
+html[data-skin='line'] .pj-row,
+html[data-skin='line'] .pj-link {
+  border-radius: 2px;
+}
+html[data-skin='line'] .pj-row.sel {
+  background: rgba(149, 84, 46, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(38, 35, 28, 0.32);
+}
+html[data-skin='line'] .pj-btn.pj-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #f7f2e9;
+}
+html[data-skin='line'] .pj-btn.pj-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 86%, #1c130a);
+  border-color: transparent;
+}
+html[data-skin='line'] .pj-conflict {
+  background: rgba(138, 106, 20, 0.08);
+  border-color: rgba(138, 106, 20, 0.4);
+  border-radius: 2px;
+}
+html[data-skin='line'] .pj-confirm {
+  background: rgba(179, 56, 60, 0.07);
+  border-color: rgba(179, 56, 60, 0.4);
+  border-radius: 2px;
+}
+html[data-skin='line'] .pj-listlabel {
+  letter-spacing: 0.08em;
+}
+html[data-skin='line'] .cf-overlay {
+  background: rgba(30, 27, 21, 0.46);
+}
+html[data-skin='line'] .panel.cf-card {
+  border-radius: 2px;
+  border: 1px solid var(--popover-border);
+  box-shadow: 0 16px 40px rgba(40, 35, 25, 0.22);
+}
+html[data-skin='line'] .btn.danger.solid {
+  background: var(--danger);
+  border-color: transparent;
+  color: #fff;
+}
+html[data-skin='line'] .btn.danger.solid:hover {
+  background: color-mix(in srgb, var(--danger) 86%, #2a0507);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* ─────────────────────────── 帮助中心 ─────────────────────────── */
+
+html[data-skin='line'] .help-overlay {
+  background: rgba(30, 27, 21, 0.46);
+}
+html[data-skin='line'] .help-close {
+  border-radius: 2px;
+}
+html[data-skin='line'] .help-close:hover {
+  background: rgba(38, 35, 28, 0.08);
+  color: var(--text);
+}
+html[data-skin='line'] .help-group-name {
+  letter-spacing: 0.08em;
+}
+html[data-skin='line'] .help-toc-item {
+  border-radius: 2px;
+}
+html[data-skin='line'] .help-toc-item.on {
+  background: rgba(149, 84, 46, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(38, 35, 28, 0.3);
+}
+html[data-skin='line'] .help-code pre {
+  background: rgba(38, 35, 28, 0.05);
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+}
+html[data-skin='line'] .help-copy {
+  border-radius: 2px;
+}
+html[data-skin='line'] .help-note {
+  border-radius: 2px;
+}
+html[data-skin='line'] .help-note.warn {
+  background: rgba(138, 106, 20, 0.09);
+}
+html[data-skin='line'] .help-note-tag {
+  border-radius: 2px;
+}
+html[data-skin='line'] .help-note.tip .help-note-tag {
+  background: var(--accent);
+  color: #f7f2e9;
+}
+html[data-skin='line'] .help-note.warn .help-note-tag {
+  background: var(--warn);
+  color: #fff;
+}
+html[data-skin='line'] kbd {
+  border-radius: 2px;
+}
+html[data-skin='line'] .help-icode {
+  border-radius: 2px;
+}
+
+/* ─────────────────────────── 音效试听（设置弹层里） ─────────────────────────── */
+
+html[data-skin='line'] .sfx-try {
+  border-radius: 2px;
+}
+
+/* ─────────────────────────── 播放器 ─────────────────────────── */
+
+html[data-skin='line'] .pd-btn {
+  border-radius: 2px;
+}
+html[data-skin='line'] .pd-btn.pd-on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+/* 启动页播放条：一张压在图纸右下角的卡纸 */
+html[data-skin='line'] .pd-launch {
+  background: var(--paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-skin='line'] .pd-disc {
+  border: 1px solid var(--panel-border);
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(38, 35, 28, 0.07) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 50% 50%, rgba(38, 35, 28, 0.05) 0 26%, #efeadf 27% 100%);
+  box-shadow: none;
+}
+html[data-skin='line'] .pd-disc-hole {
+  background: var(--paper);
+  border: 1px solid var(--panel-border);
+}
+html[data-skin='line'] .pd-rail,
+html[data-skin='line'] .pd-fill {
+  border-radius: 1px;
+}
+
+/* ─────────────────────────── 今日速览 ─────────────────────────── */
+
+html[data-skin='line'] .dp {
+  background: var(--paper);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-skin='line'] .dp-tab-on::after {
+  border-radius: 0;
+}
+html[data-skin='line'] .dp-chip,
+html[data-skin='line'] .dp-opt,
+html[data-skin='line'] .dp-ghost,
+html[data-skin='line'] .dp-eg,
+html[data-skin='line'] .dp-news-item {
+  border-radius: 2px;
+}
+html[data-skin='line'] .dp-opt-ok {
+  border-color: var(--ok);
+}
+html[data-skin='line'] .dp-opt-no {
+  border-color: var(--danger);
+}
+html[data-skin='line'] .dp-resume {
+  background: var(--accent);
+  color: #f7f2e9;
+  border-radius: 2px;
+}
+html[data-skin='line'] .dp-resume:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 86%, #1c130a);
+}
+html[data-skin='line'] .dp-lab::after {
+  border-radius: 0;
+}
+
+/* ─────────────────────────── 启动页：贴在图纸上的照片 ─────────────────────────── */
+
+/* 整页是一张图纸：米灰纸底 + 点阵（点阵铺在 .launch 上，颗粒层不要了） */
+html[data-skin='line'] .launch {
+  background-color: var(--page);
+  background-image: radial-gradient(rgba(38, 35, 28, 0.07) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+html[data-skin='line'] .launch-veil {
+  background: none;
+}
+html[data-skin='line'] .launch-grain {
+  display: none;
+}
+html[data-skin='line'] .launch-center span {
+  color: var(--dim);
+}
+html[data-skin='line'] .launch-loader {
+  background: rgba(38, 35, 28, 0.14);
+  border-radius: 0;
+}
+html[data-skin='line'] .launch-loader i {
+  background: var(--accent);
+}
+
+/* 顶栏：一条信头细线 */
+html[data-skin='line'] .launch-top {
+  border-bottom: 1px solid rgba(38, 35, 28, 0.24);
+}
+html[data-skin='line'] .launch-brand {
+  letter-spacing: 0.16em;
+}
+
+/* 照片：不再铺满整屏——贴在图纸右上方，细黑边 + 一圈纸边留白 + 四角裁切标记 */
+html[data-skin='line'] .launch-bg {
+  inset: auto;
+  top: 96px;
+  right: 6vw;
+  width: min(46vw, 960px);
+  height: min(62vh, 700px);
+  overflow: visible;
+  border: 1px solid rgba(38, 35, 28, 0.5);
+  box-shadow:
+    0 0 0 10px var(--paper-bright),
+    0 0 0 11px rgba(38, 35, 28, 0.32),
+    0 18px 44px rgba(40, 35, 25, 0.18);
+}
+/* 窗口不大时照片收小一点，给左下的标题区让开 */
+@media (max-width: 1600px) {
+  html[data-skin='line'] .launch-bg {
+    top: 88px;
+    width: 38vw;
+    height: min(52vh, 480px);
+  }
+}
+@media (max-width: 1280px) {
+  html[data-skin='line'] .launch-bg {
+    top: 64px;
+    right: 4vw;
+    width: 40vw;
+    height: min(40vh, 300px);
+  }
+}
+/* 贴在图纸上的照片不会自己动：关掉原来铺满全屏时的缓慢放大（放大也装不进相框里） */
+html[data-skin='line'] .launch-bg.is-ready img {
+  animation: none;
+}
+/* 四角裁切标记：像要拿去制版的照片 */
+html[data-skin='line'] .launch-bg::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(38, 35, 28, 0.55), rgba(38, 35, 28, 0.55)),
+    linear-gradient(rgba(38, 35, 28, 0.55), rgba(38, 35, 28, 0.55)),
+    linear-gradient(rgba(38, 35, 28, 0.55), rgba(38, 35, 28, 0.55)),
+    linear-gradient(rgba(38, 35, 28, 0.55), rgba(38, 35, 28, 0.55)),
+    linear-gradient(rgba(38, 35, 28, 0.55), rgba(38, 35, 28, 0.55)),
+    linear-gradient(rgba(38, 35, 28, 0.55), rgba(38, 35, 28, 0.55)),
+    linear-gradient(rgba(38, 35, 28, 0.55), rgba(38, 35, 28, 0.55)),
+    linear-gradient(rgba(38, 35, 28, 0.55), rgba(38, 35, 28, 0.55));
+  background-repeat: no-repeat;
+  background-size:
+    18px 1px, 1px 18px,
+    18px 1px, 1px 18px,
+    18px 1px, 1px 18px,
+    18px 1px, 1px 18px;
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+}
+
+/* 左下的标题区 = 照片旁边的标注 */
+html[data-skin='line'] .launch-kicker {
+  letter-spacing: 0.3em;
+}
+html[data-skin='line'] .launch-kicker::after {
+  content: '';
+  display: inline-block;
+  width: 56px;
+  height: 1px;
+  background: rgba(38, 35, 28, 0.5);
+  margin-left: 14px;
+  vertical-align: 3px;
+}
+html[data-skin='line'] .launch-title {
+  letter-spacing: 0.18em;
+}
+/* 「进入仿真平台」：线框大按钮，悬停整格填墨 */
+html[data-skin='line'] .launch-enter {
+  height: 46px;
+  padding: 0 26px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text);
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  transition:
+    background-color 0.18s cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-skin='line'] .launch-enter:hover {
+  background: var(--ink);
+  color: #f2eee3;
+  transform: none;
+  box-shadow: none;
+}
+html[data-skin='line'] .launch-enter:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+html[data-skin='line'] .launch-enter svg {
+  transition: transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-skin='line'] .launch-enter:hover svg {
+  transform: translateX(3px);
+}
+html[data-skin='line'] .launch-enter:focus-visible,
+html[data-skin='line'] .launch-resume:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+}
+html[data-skin='line'] .launch-resume {
+  border: 1px solid rgba(38, 35, 28, 0.4);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text);
+  transition:
+    background-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-skin='line'] .launch-resume:hover {
+  background: rgba(38, 35, 28, 0.06);
+  border-color: rgba(38, 35, 28, 0.55);
+}
+
+/* ─────────────────────────── 进工作台：线在生长 ─────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 每块面板的上缘有一条暗赭细线"划"过去，然后淡出，只留下平常的发丝边 */
+  html[data-skin='line'] .view-enter .panel::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: left center;
+    pointer-events: none;
+    z-index: 6;
+    animation: sncc-line-draw 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+  html[data-skin='line'] .view-enter .topbar.panel::after {
+    animation-delay: 0s;
+  }
+  html[data-skin='line'] .view-enter .main .panel::after {
+    animation-delay: 0.12s;
+  }
+  html[data-skin='line'] .view-enter .bottom.panel::after {
+    animation-delay: 0.26s;
+  }
+}
+@keyframes sncc-line-draw {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.9;
+  }
+  65% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* ─────────────────────────── 减少动态效果 ─────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin='line'] .view-enter .panel::after {
+    content: none;
+    animation: none;
+  }
+  html[data-skin='line'] .run-badge.run {
+    animation: none;
+  }
+  html[data-skin='line'] .launch-enter svg,
+  html[data-skin='line'] .launch-enter,
+  html[data-skin='line'] .launch-resume,
+  html[data-skin='line'] .btn,
+  html[data-skin='line'] .plib-card,
+  html[data-skin='line'] .win-btn,
+  html[data-skin='line'] .bottom .tab {
+    transition: none;
+  }
+}

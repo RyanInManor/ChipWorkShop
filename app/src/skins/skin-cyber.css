@@ -1,0 +1,1762 @@
+/*
+ * 皮肤「赛博工坊」（skin-cyber）
+ * 设计意图：把界面从"网页"改成"桌面机器的操作台"——
+ *   石墨/深蓝黑的实心面板、1px 亮边、直角、四角角标括号、状态 LED、
+ *   一种发光主色（青绿磷光），风景只在启动页的"屏幕舷窗"里出现。
+ * 全部规则挂在 html[data-skin='cyber'] 下；只动长相，不动结构 / 文字 / 交互。
+ * 颜色一律走本文件的 --cy-* 变量：JS 会在运行时往根节点写 --accent（"强调色跟风景走"），
+ * 下面第一条规则把每个元素自己的 --accent 重新指到皮肤固定色，风景色就进不来了。
+ */
+
+/* ─────────────────────────── 0. 变量 ─────────────────────────── */
+
+html[data-skin='cyber'],
+html[data-skin='cyber'] *,
+html[data-skin='cyber'] *::before,
+html[data-skin='cyber'] *::after {
+  /* 皮肤的强调色固定为青绿磷光；运行时被 JS 写进根节点的 --accent / --accent-soft /
+     --accent-glow（跟风景走）在子孙元素上被这里的"元素自有值"压过 */
+  --accent: var(--cy-accent);
+  --accent-soft: var(--cy-accent-soft);
+  --accent-glow: var(--cy-accent-glow);
+}
+
+html[data-skin='cyber'] {
+  /* 面板与线 */
+  --cy-bg: #0a0f14;            /* 整机底色：深蓝黑 */
+  --cy-panel: #10161c;         /* 石墨面板 */
+  --cy-panel-2: #151d24;       /* 抬高一档：面板头、播放条 */
+  --cy-well: #0b1116;          /* 凹槽：输入框、卡片井 */
+  --cy-screen: #070d0e;        /* 屏幕：串口读数区（深底，浅色主题也保持） */
+  --cy-line: #2c363c;          /* 中性细线 */
+  --cy-line-soft: rgba(150, 216, 186, 0.16); /* 面板 1px 亮边（微绿） */
+  --cy-line-lit: rgba(170, 240, 205, 0.3);   /* 大件的亮一档的边 */
+  --cy-bracket: rgba(96, 226, 172, 0.42);    /* 四角角标括号 */
+  --cy-bracket-lit: rgba(140, 255, 200, 0.85); /* 运行时亮起的角标 */
+  /* 主色：青绿磷光 */
+  --cy-accent: #2ee08d;
+  --cy-accent-soft: rgba(46, 224, 141, 0.13);
+  --cy-accent-glow: rgba(46, 224, 141, 0.4);
+  --cy-on-accent: #04140c;     /* 压在强调色上的深字 */
+  --cy-text: #d9e4de;
+  --cy-dim: #93a89f;
+  --cy-led-off: #38434a;
+  --cy-overlay: rgba(4, 7, 10, 0.62);
+  --cy-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --cy-frame-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+
+  /* 接到旧变量上（没被皮肤重写的零散规则也跟着变） */
+  color-scheme: dark;
+  --text: var(--cy-text);
+  --dim: var(--cy-dim);
+  --panel: var(--cy-panel);
+  --panel-solid: #141b21;
+  --panel-border: var(--cy-line-soft);
+  --popover-bg: rgba(16, 23, 28, 0.97);
+  --popover-text: var(--cy-text);
+  --popover-border: var(--cy-line-soft);
+  --hover: rgba(214, 245, 230, 0.06);
+  --input-bg: var(--cy-well);
+  --radius: 3px;
+  --ok: #3fd97f;
+  --warn: #e0a52d;
+  --danger: #e5484d;
+}
+
+/* ─────────────────────────── 1. 整机底 + 纹理 ─────────────────────────── */
+
+/* 工作台的风景不再铺满：照片收进启动页的"屏幕"，工作台底下是带点阵的操作台面 */
+html[data-skin='cyber'] .scenery-bg,
+html[data-skin='cyber'] .scenery-veil {
+  display: none;
+}
+html[data-skin='cyber'] body,
+html[data-skin='cyber'] body:has(.scenery-bg) {
+  background:
+    radial-gradient(rgba(148, 216, 184, 0.05) 1px, transparent 1.4px) 0 0 / 22px 22px repeat,
+    radial-gradient(130% 90% at 72% 0%, rgba(46, 224, 141, 0.045), transparent 55%),
+    radial-gradient(150% 120% at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(180deg, #0c1116, #090d12);
+  background-color: var(--cy-bg);
+}
+html[data-skin='cyber'] ::selection {
+  background: rgba(46, 224, 141, 0.28);
+  color: #eafff4;
+}
+
+/* 滚动条：细、暗、悬停微亮 */
+html[data-skin='cyber'] {
+  scrollbar-color: #2e3a36 transparent;
+}
+html[data-skin='cyber'] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html[data-skin='cyber'] ::-webkit-scrollbar-thumb {
+  background: #2e3a36;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 2px;
+}
+html[data-skin='cyber'] ::-webkit-scrollbar-thumb:hover {
+  background: #3f5148;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html[data-skin='cyber'] ::-webkit-scrollbar-track,
+html[data-skin='cyber'] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 布局更紧凑一点，更像一排仪器而不是卡片流 */
+html[data-skin='cyber'] .app {
+  gap: 10px;
+  padding: 12px;
+}
+html[data-skin='cyber'] .main,
+html[data-skin='cyber'] .col {
+  gap: 10px;
+}
+
+/* ─────────────────────────── 2. 面板 ─────────────────────────── */
+
+html[data-skin='cyber'] .panel {
+  background: var(--cy-panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-soft);
+  border-radius: 3px;
+  box-shadow: var(--cy-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+html[data-skin='cyber'] .panel-title {
+  letter-spacing: 0.08em;
+  color: var(--cy-dim);
+}
+/* 面板标题前的小刻度：像铭牌上的标记（纯形状，不加字） */
+html[data-skin='cyber'] .panel-title::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 2px;
+  margin-right: 7px;
+  vertical-align: 3px;
+  background: var(--cy-accent);
+  opacity: 0.85;
+}
+
+/* 四角角标括号：顶栏 / 底部读数区 / 编辑器屏幕 / 画布图纸 / 大对话框 */
+html[data-skin='cyber'] .topbar,
+html[data-skin='cyber'] .bottom,
+html[data-skin='cyber'] .editor-panel,
+html[data-skin='cyber'] .canvas-wrap,
+html[data-skin='cyber'] .pj-dialog,
+html[data-skin='cyber'] .panel.help-panel {
+  position: relative;
+}
+html[data-skin='cyber'] .topbar::before,
+html[data-skin='cyber'] .bottom::before,
+html[data-skin='cyber'] .editor-panel::before,
+html[data-skin='cyber'] .canvas-wrap::before,
+html[data-skin='cyber'] .pj-dialog::before,
+html[data-skin='cyber'] .panel.help-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  --bk: var(--cy-bracket);
+  background-image:
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk));
+  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  background-size: 13px 2px, 2px 13px, 13px 2px, 2px 13px, 13px 2px, 2px 13px, 13px 2px, 2px 13px;
+  background-repeat: no-repeat;
+}
+/* 12-19：编辑器面板不再裁切（补全菜单要能伸出面板），角标括号那一层自己跟着面板收圆角 */
+html[data-skin='cyber'] .editor-panel::before {
+  border-radius: inherit;
+}
+/* 运行中：编辑器屏幕的角标亮起来 */
+html[data-skin='cyber'] .editor-panel:has(.run-badge.run)::before {
+  --bk: var(--cy-bracket-lit);
+}
+
+/* ─────────────────────────── 3. 按钮 / 输入框 ─────────────────────────── */
+
+html[data-skin='cyber'] .btn {
+  border-radius: 3px;
+  border: 1px solid var(--cy-line);
+  background: var(--cy-well);
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.05s;
+}
+html[data-skin='cyber'] .btn:hover {
+  background: #111a21;
+  border-color: rgba(150, 216, 186, 0.34);
+}
+/* 按下灯亮一下：一圈内发光 */
+html[data-skin='cyber'] .btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 0 10px var(--cy-accent-soft), inset 0 0 0 1px rgba(46, 224, 141, 0.3);
+}
+html[data-skin='cyber'] .btn.primary {
+  background: linear-gradient(180deg, #33e596, #27cf85);
+  border-color: rgba(140, 255, 200, 0.55);
+  color: var(--cy-on-accent);
+  box-shadow: 0 0 12px rgba(46, 224, 141, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+html[data-skin='cyber'] .btn.primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 18px rgba(46, 224, 141, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+html[data-skin='cyber'] .btn.primary:active {
+  filter: brightness(1.12);
+  box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.3), 0 0 10px rgba(46, 224, 141, 0.3);
+}
+html[data-skin='cyber'] .btn.danger {
+  color: #ff8f93;
+  border-color: rgba(229, 72, 77, 0.5);
+}
+html[data-skin='cyber'] .btn.sm {
+  border-radius: 3px;
+}
+html[data-skin='cyber'] .input {
+  border-radius: 3px;
+  border: 1px solid var(--cy-line);
+  background: var(--cy-well);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+html[data-skin='cyber'] .input:hover {
+  border-color: rgba(150, 216, 186, 0.3);
+}
+html[data-skin='cyber'] .input:focus {
+  border-color: var(--cy-accent);
+  box-shadow: 0 0 0 1px rgba(46, 224, 141, 0.25), inset 0 0 6px rgba(46, 224, 141, 0.08);
+}
+html[data-skin='cyber'] :focus-visible {
+  outline: 2px solid var(--cy-accent);
+  outline-offset: 1px;
+}
+
+/* 直角化：把原来各种圆角 / 胶囊统一收成小直角（LED、圆点、唱片这些真圆的除外） */
+html[data-skin='cyber'] :is(.toolchip, .brand, .run-badge, .ed-pill, .chip, .bottom .tab, .bottom .badge, .sfx-try,
+  .canvas-stats, .canvas-tools, .canvas-tools button, .plib-tab, .ed-keys, .ed-pos, .pd-btn, .help-note-tag,
+  .bp-times, .bp-hist-status, .dp-chip, .launch-enter, .launch-resume, kbd) {
+  border-radius: 3px;
+}
+html[data-skin='cyber'] :is(.btn, .input, .tool-btn, .pop-item, .msg, .diag, .bp-card, .bp-issue-part, .bp-hist-row,
+  .help-toc-item, .help-code pre, .help-note, .pj-row, .pj-input, .pj-btn, .pj-close, .canvas-menu button,
+  .ed-ctx-item, .ed-tab, .ed-view-btn, .ed-size, .dp-opt, .dp-eg, .dp-ghost, .dp-resume, .dp-news-item,
+  .bottom .raw pre, .dbg-sec, .pp-card, .help-copy, .logo, .help-close) {
+  border-radius: 3px;
+}
+html[data-skin='cyber'] :is(.popover, .ed-menu, .ed-ctx, .canvas-menu, .plib-tip, .pd-volpop, .pj-dialog,
+  .serial-help, .canvas-tip, .bp-cmp, .cf-card, .dp) {
+  border-radius: 4px;
+}
+html[data-skin='cyber'] .notice {
+  border-radius: 3px;
+}
+
+/* ─────────────────────────── 4. 顶栏：设备上面板 ─────────────────────────── */
+
+html[data-skin='cyber'] .topbar {
+  position: relative;
+  background: linear-gradient(180deg, #131b22, #0f151b);
+  border-color: var(--cy-line-lit);
+  padding: 8px 10px 8px 12px; /* 和 windowButtons 的负外边距对应，别动 */
+}
+/* 运行中：顶栏底部一条呼吸的脉冲线（机器在通电工作的信号） */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin='cyber'] .app:has(.run-badge.run) .topbar::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, var(--cy-accent) 20%, var(--cy-accent) 80%, transparent 100%);
+    animation: cy-topline 2.6s ease-in-out infinite;
+  }
+}
+@keyframes cy-topline {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.6; }
+}
+
+/* 品牌铭牌 */
+html[data-skin='cyber'] .brand {
+  border: 1px solid var(--cy-line);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #0d1319, #0a0f14);
+  padding: 3px 10px 3px 4px;
+}
+html[data-skin='cyber'] .brand:hover {
+  border-color: rgba(150, 216, 186, 0.4);
+  background: #101820;
+}
+html[data-skin='cyber'] .brand b {
+  letter-spacing: 0.14em;
+}
+html[data-skin='cyber'] .logo {
+  border-radius: 2px;
+  background: linear-gradient(180deg, #33e596, #23c67f);
+  color: var(--cy-on-accent);
+  box-shadow: 0 0 10px rgba(46, 224, 141, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* 工具状态读数：等宽字 + 状态 LED（缺工具时 LED 变琥珀）。
+   注意别动 display：.hide-narrow 会在 ≤1760px 时 display:none 把它藏掉（窄窗口给别的按钮让位），
+   这里如果写 display:inline-flex 会把那条媒体查询压回去，窗口按钮就被挤出去了（1100 实测踩过） */
+html[data-skin='cyber'] .toolchip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--cy-dim);
+  padding: 3px 9px;
+  border: 1px solid var(--cy-line);
+  background: var(--cy-well);
+}
+html[data-skin='cyber'] .toolchip::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  vertical-align: 1px;
+  border-radius: 2px;
+  background: var(--cy-ok-led, #3fd97f);
+  box-shadow: 0 0 6px rgba(63, 217, 127, 0.55), inset 0 0 1px rgba(0, 0, 0, 0.5);
+}
+html[data-skin='cyber'] .toolchip.warn {
+  color: #eec26a;
+  border-color: rgba(224, 165, 45, 0.45);
+}
+html[data-skin='cyber'] .toolchip.warn::before {
+  background: var(--warn);
+  box-shadow: 0 0 6px rgba(224, 165, 45, 0.6);
+}
+html[data-skin='cyber'] .sep {
+  background: var(--cy-line);
+}
+
+html[data-skin='cyber'] .tool-btn {
+  border-radius: 3px;
+  border-color: var(--cy-line);
+  background: var(--cy-well);
+}
+html[data-skin='cyber'] .tool-btn:hover,
+html[data-skin='cyber'] .tool-btn.on {
+  background: #131c23;
+  border-color: rgba(150, 216, 186, 0.4);
+}
+
+/* ─────────────────────────── 5. 弹层（设置等） ─────────────────────────── */
+
+html[data-skin='cyber'] .popover {
+  background: #121922;
+  border: 1px solid var(--cy-line-lit);
+  border-top: 2px solid var(--cy-accent);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+  border-radius: 4px;
+}
+html[data-skin='cyber'] .pop-title {
+  letter-spacing: 0.12em;
+  color: var(--cy-dim);
+}
+html[data-skin='cyber'] .pop-title::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: 7px;
+  vertical-align: 3px;
+  background: var(--cy-accent);
+  opacity: 0.7;
+}
+html[data-skin='cyber'] .pop-item:hover,
+html[data-skin='cyber'] .pop-item.on {
+  background: var(--hover);
+}
+html[data-skin='cyber'] .pop-item.on {
+  box-shadow: inset 2px 0 0 var(--cy-accent);
+}
+html[data-skin='cyber'] .pop-static.pop-version {
+  border-bottom: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .pop-static.pop-version b {
+  letter-spacing: 0.08em;
+}
+html[data-skin='cyber'] .sfx-try {
+  border-color: var(--cy-line);
+  background: var(--cy-well);
+}
+html[data-skin='cyber'] .sfx-try:hover {
+  border-color: var(--cy-accent);
+  background: #101a20;
+}
+
+/* ─────────────────────────── 6. 代码编辑器：仪器屏幕 ─────────────────────────── */
+
+html[data-skin='cyber'] .editor-panel {
+  position: relative;
+  border-color: var(--cy-line-lit);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+/* 运行中：屏幕通电的微光 */
+html[data-skin='cyber'] .editor-panel:has(.run-badge.run) {
+  border-color: rgba(110, 240, 180, 0.5);
+  box-shadow: 0 0 26px rgba(46, 224, 141, 0.1), var(--cy-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+html[data-skin='cyber'] .editor-bar {
+  background: linear-gradient(180deg, #131b22, #10161c);
+  border-bottom: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .ed-body {
+  background: var(--cy-screen);
+}
+html[data-skin='cyber'] .ed-tab {
+  background: var(--cy-well);
+  border-color: var(--cy-line);
+}
+html[data-skin='cyber'] .ed-dot.dirty {
+  box-shadow: 0 0 7px rgba(224, 165, 45, 0.7);
+}
+
+/* 运行状态灯：一枚真的 LED */
+html[data-skin='cyber'] .run-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+html[data-skin='cyber'] .run-badge::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--cy-led-off);
+  box-shadow: inset 0 0 1.5px rgba(0, 0, 0, 0.7);
+}
+/* 还没运行：熄灭 */
+html[data-skin='cyber'] .run-badge {
+  color: var(--cy-dim);
+  border-color: var(--cy-line);
+  background: rgba(255, 255, 255, 0.015);
+}
+/* 就绪：绿灯常亮（不闪） */
+html[data-skin='cyber'] .run-badge.ready {
+  color: #6fe3a6;
+  border-color: rgba(63, 217, 127, 0.45);
+  background: rgba(63, 217, 127, 0.08);
+}
+html[data-skin='cyber'] .run-badge.ready::before {
+  background: var(--ok);
+  box-shadow: 0 0 6px rgba(63, 217, 127, 0.6);
+}
+/* 运行中：青绿 LED 呼吸 */
+html[data-skin='cyber'] .run-badge.run {
+  color: #52ffc0;
+  border-color: rgba(46, 224, 141, 0.65);
+  background: var(--cy-accent-soft);
+}
+html[data-skin='cyber'] .run-badge.run::before {
+  background: var(--cy-accent);
+}
+/* 已暂停：琥珀常亮（另一种颜色，一眼分开） */
+html[data-skin='cyber'] .run-badge.pause {
+  color: #f2c14e;
+  border-color: rgba(224, 165, 45, 0.6);
+  background: rgba(224, 165, 45, 0.1);
+}
+html[data-skin='cyber'] .run-badge.pause::before {
+  background: var(--warn);
+  box-shadow: 0 0 7px rgba(224, 165, 45, 0.7);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin='cyber'] .run-badge.run::before {
+    animation: cy-led-breathe 2.1s ease-in-out infinite;
+  }
+}
+@keyframes cy-led-breathe {
+  0%, 100% {
+    box-shadow: 0 0 3px 0 rgba(46, 224, 141, 0.45);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 8px 1.5px rgba(46, 224, 141, 0.85);
+    filter: brightness(1.3);
+  }
+}
+
+/* 编译状态胶囊：直角、细边 */
+html[data-skin='cyber'] .ed-pill {
+  border-radius: 3px;
+}
+html[data-skin='cyber'] .ed-pill.ok {
+  border-color: rgba(63, 217, 127, 0.45);
+  background: rgba(63, 217, 127, 0.08);
+}
+html[data-skin='cyber'] .ed-pill.warn {
+  border-color: rgba(224, 165, 45, 0.5);
+  background: rgba(224, 165, 45, 0.08);
+}
+html[data-skin='cyber'] .ed-pill.err {
+  border-color: rgba(229, 72, 77, 0.55);
+  background: rgba(229, 72, 77, 0.1);
+}
+
+/* 视图菜单：实心仪器小面板 */
+html[data-skin='cyber'] .ed-menu {
+  background: #121922;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  border-top: 2px solid var(--cy-accent);
+  border-radius: 4px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+}
+html[data-skin='cyber'] .ed-menu-label {
+  letter-spacing: 0.1em;
+}
+html[data-skin='cyber'] .ed-size.on {
+  box-shadow: inset 0 0 0 1px rgba(46, 224, 141, 0.35);
+}
+
+/* 右下角读数：等宽 LCD 小片（一直压在暗色编辑区上，深浅主题都用暗底） */
+html[data-skin='cyber'] .ed-keys,
+html[data-skin='cyber'] .ed-pos {
+  background: rgba(10, 16, 20, 0.9);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line);
+  color: var(--cy-dim);
+}
+
+/* 编辑器右键菜单 */
+html[data-skin='cyber'] .ed-ctx {
+  background: #121922;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  border-radius: 4px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+}
+html[data-skin='cyber'] .ed-ctx-item:hover:not(:disabled) {
+  background: var(--cy-accent-soft);
+  box-shadow: inset 2px 0 0 var(--cy-accent);
+}
+html[data-skin='cyber'] .ed-ctx-sep {
+  background: var(--cy-line);
+}
+
+/* Monaco 自带的小浮层跟着收直角 */
+html[data-skin='cyber'] .editor-host .monaco-editor .suggest-widget,
+html[data-skin='cyber'] .editor-host .monaco-editor .monaco-hover,
+html[data-skin='cyber'] .editor-host .monaco-editor .context-view {
+  border-radius: 4px;
+}
+
+/* ─────────────────────────── 7. 画布：搁在操作台上的图纸 ─────────────────────────── */
+
+html[data-skin='cyber'] .canvas-wrap {
+  background: #f6f5ef;
+  border: 1px solid #38423b;
+  border-radius: 3px;
+  box-shadow: var(--cy-frame-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+/* 图纸上的坐标点阵略偏青，和主色一家 */
+html[data-skin='cyber'] .canvas {
+  background-image: radial-gradient(rgba(52, 82, 66, 0.16) 1px, transparent 1.3px);
+}
+
+/* 选中元件：实线亮框 + 微光（SVG rect，四角括号做不了，留给结构改造） */
+html[data-skin='cyber'] .part-sel-box {
+  fill: rgba(46, 224, 141, 0.07);
+  stroke: var(--cy-accent);
+  stroke-width: 1.4;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 2.5px rgba(46, 224, 141, 0.65));
+}
+html[data-skin='cyber'] .hit-area {
+  fill: rgba(46, 224, 141, 0.08);
+}
+html[data-skin='cyber'] .hit-area:hover {
+  fill: rgba(46, 224, 141, 0.2);
+  stroke: var(--cy-accent);
+}
+html[data-skin='cyber'] .canvas-marquee {
+  fill: rgba(46, 224, 141, 0.08);
+  stroke: var(--cy-accent);
+}
+
+/* 左上角统计：图纸上的小读数贴片 */
+html[data-skin='cyber'] .canvas-stats {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(40, 56, 48, 0.3);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+  color: #3c443e;
+  font-family: var(--font-mono);
+}
+
+/* 底部中间工具条：纸面上的一条仪器控制条（深色，和纸面对比） */
+html[data-skin='cyber'] .canvas-tools {
+  background: rgba(13, 19, 24, 0.94);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 4px 6px;
+}
+html[data-skin='cyber'] .canvas-tools button {
+  color: #b9cdc2;
+}
+html[data-skin='cyber'] .canvas-tools button:hover {
+  background: rgba(150, 216, 186, 0.14);
+  color: #e6f4ec;
+}
+html[data-skin='cyber'] .canvas-tools button.on {
+  color: var(--cy-accent);
+}
+html[data-skin='cyber'] .canvas-tools button.on:hover {
+  background: rgba(46, 224, 141, 0.16);
+}
+html[data-skin='cyber'] .canvas-tools .canvas-zoom {
+  color: #8fe6bc;
+}
+html[data-skin='cyber'] .canvas-tools-sep {
+  background: rgba(150, 216, 186, 0.25);
+}
+
+html[data-skin='cyber'] .canvas-hint,
+html[data-skin='cyber'] .canvas-tip {
+  background: #121922;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  color: var(--cy-text);
+  border-radius: 4px;
+}
+html[data-skin='cyber'] .canvas-tip {
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+}
+html[data-skin='cyber'] .canvas-tip-volt {
+  color: var(--cy-accent);
+}
+html[data-skin='cyber'] .canvas-menu {
+  background: #121922;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  border-radius: 4px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+html[data-skin='cyber'] .canvas-menu button:hover:not(:disabled) {
+  background: var(--cy-accent-soft);
+  box-shadow: inset 2px 0 0 var(--cy-accent);
+}
+
+/* ─────────────────────────── 8. 元件库：一排零件槽 ─────────────────────────── */
+
+html[data-skin='cyber'] .plib-head {
+  border-bottom: 1px solid var(--cy-line);
+  background: linear-gradient(180deg, #121a21, #10161c);
+}
+html[data-skin='cyber'] .plib-tab {
+  background: transparent;
+}
+html[data-skin='cyber'] .plib-tab[aria-pressed='true'] {
+  background: var(--cy-accent-soft);
+  border-color: rgba(46, 224, 141, 0.55);
+  box-shadow: inset 0 2px 0 var(--cy-accent);
+}
+/* 零件槽：凹进去的卡座，里面托着一张元件纸 */
+html[data-skin='cyber'] .plib-card {
+  background: var(--cy-well);
+  border-color: var(--cy-line);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+html[data-skin='cyber'] .plib-card:hover,
+html[data-skin='cyber'] .plib-card:focus-visible {
+  background: #0e1720;
+  border-color: rgba(46, 224, 141, 0.6);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 12px rgba(46, 224, 141, 0.12), inset 0 0 0 1px rgba(46, 224, 141, 0.18);
+}
+html[data-skin='cyber'] .plib-thumb {
+  background: var(--sheet);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+html[data-skin='cyber'] .plib-cat {
+  letter-spacing: 0.12em;
+}
+html[data-skin='cyber'] .plib-tip {
+  background: #121922;
+  border: 1px solid var(--cy-line-lit);
+  border-radius: 4px;
+}
+
+/* ─────────────────────────── 9. 元件参数 / 调试面板 ─────────────────────────── */
+
+html[data-skin='cyber'] .pp-card,
+html[data-skin='cyber'] .dbg-sec {
+  background: var(--cy-well);
+  border: 1px solid var(--cy-line);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+html[data-skin='cyber'] .props-title {
+  letter-spacing: 0.02em;
+}
+html[data-skin='cyber'] .chip.on {
+  color: var(--cy-on-accent);
+  box-shadow: 0 0 8px rgba(46, 224, 141, 0.3);
+}
+html[data-skin='cyber'] .bits i.hi {
+  color: var(--cy-on-accent);
+  box-shadow: 0 0 6px rgba(46, 224, 141, 0.35);
+}
+
+/* ─────────────────────────── 10. 底部面板：仪器读数区 ─────────────────────────── */
+
+html[data-skin='cyber'] .bottom {
+  background: linear-gradient(180deg, #10171d, #0e141a);
+  border-color: var(--cy-line-lit);
+}
+html[data-skin='cyber'] .bottom .tabs {
+  background: linear-gradient(180deg, #131b22, #10161c);
+  border-bottom: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .bottom .tab {
+  border-radius: 3px;
+}
+html[data-skin='cyber'] .bottom .tab.on {
+  background: var(--cy-accent-soft);
+  border-color: rgba(46, 224, 141, 0.4);
+  box-shadow: inset 0 2px 0 var(--cy-accent);
+}
+html[data-skin='cyber'] .bottom .badge {
+  border-radius: 3px;
+}
+
+/* 串口终端 = 等宽数据屏：暗底 + 极淡扫描线，浅色主题下也保持暗屏（真仪器就这样） */
+html[data-skin='cyber'] .bottom .serial-log {
+  margin: 4px 10px 8px;
+  border: 1px solid var(--cy-line);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 230, 180, 0.03) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 50% 0%, rgba(46, 224, 141, 0.05), transparent 55%),
+    var(--cy-screen);
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.55);
+}
+html[data-skin='cyber'] .bottom .serial-line.mcu {
+  color: #56e69c;
+}
+html[data-skin='cyber'] .bottom .serial-line.mcu .tag {
+  color: #56e69c;
+  border-color: rgba(86, 230, 156, 0.4);
+}
+html[data-skin='cyber'] .bottom .serial-line.me {
+  color: #62c9e8;
+}
+html[data-skin='cyber'] .bottom .serial-line.me .tag {
+  color: #62c9e8;
+  border-color: rgba(98, 201, 232, 0.4);
+}
+html[data-skin='cyber'] .bottom .serial-line.sys {
+  color: #8fa39a;
+}
+html[data-skin='cyber'] .bottom .serial-help {
+  background: var(--cy-accent-soft);
+  border: 1px solid rgba(46, 224, 141, 0.3);
+  border-radius: 4px;
+}
+html[data-skin='cyber'] .bottom .serial-input {
+  border-top: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .bottom .build-summary {
+  border-bottom: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .bottom .diag {
+  border-radius: 3px;
+}
+html[data-skin='cyber'] .bottom .diag.info,
+html[data-skin='cyber'] .bottom .diag.note {
+  border-left-color: var(--cy-line);
+}
+html[data-skin='cyber'] .bottom .bp-card {
+  border-radius: 3px;
+  background: var(--cy-well);
+  border-color: var(--cy-line);
+}
+html[data-skin='cyber'] .bottom .bp-hist-row.on {
+  box-shadow: inset 2px 0 0 var(--cy-accent);
+}
+html[data-skin='cyber'] .bottom .raw {
+  border-top: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .bottom .raw pre {
+  background: var(--cy-well);
+  border: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .bottom .bp-cmp {
+  background: var(--cy-well);
+  border: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .bottom .bp-cmp-label {
+  border-color: var(--cy-line);
+  border-radius: 2px;
+}
+html[data-skin='cyber'] .bottom .bp-times {
+  border-radius: 3px;
+}
+
+/* ─────────────────────────── 11. 对话框 / 提示条 / 帮助 ─────────────────────────── */
+
+html[data-skin='cyber'] .cf-overlay,
+html[data-skin='cyber'] .pj-overlay,
+html[data-skin='cyber'] .help-overlay {
+  background: var(--cy-overlay);
+}
+html[data-skin='cyber'] .panel.cf-card {
+  background: #121922;
+  border: 1px solid var(--cy-line-lit);
+  border-top: 2px solid var(--cy-accent);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+html[data-skin='cyber'] .pj-dialog {
+  background: #121922;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  border-top: 2px solid var(--cy-accent);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+html[data-skin='cyber'] .pj-head {
+  border-bottom: 1px solid var(--cy-line);
+  margin: 0 0 4px;
+}
+html[data-skin='cyber'] .pj-title {
+  letter-spacing: 0.04em;
+}
+html[data-skin='cyber'] .pj-btn.pj-primary {
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(46, 224, 141, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+html[data-skin='cyber'] .pj-row.sel {
+  box-shadow: inset 2px 0 0 var(--cy-accent);
+}
+html[data-skin='cyber'] .pj-foot {
+  border-top: 1px solid var(--cy-line);
+}
+
+/* 退出后的那一屏（备用窗口才有） */
+html[data-skin='cyber'] .exited {
+  background:
+    radial-gradient(rgba(148, 216, 184, 0.05) 1px, transparent 1.4px) 0 0 / 22px 22px repeat,
+    #0a0f14;
+  color: var(--cy-text);
+  letter-spacing: 0.06em;
+}
+
+/* 提示条：底部中央的机器告警条 */
+html[data-skin='cyber'] .notice {
+  background: rgba(14, 20, 25, 0.96);
+  border: 1px solid var(--cy-line-lit);
+  border-left: 3px solid var(--cy-accent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  color: var(--cy-text);
+}
+html[data-skin='cyber'] .notice.warn {
+  border-left-color: var(--warn);
+}
+html[data-skin='cyber'] .notice.error {
+  border-left-color: var(--danger);
+}
+
+/* 帮助窗口：机器上翻开的检修手册 */
+html[data-skin='cyber'] .panel.help-panel {
+  background: var(--cy-panel);
+  border-color: var(--cy-line-lit);
+}
+html[data-skin='cyber'] .help-code pre {
+  background: var(--cy-screen);
+  border: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .help-note.tip {
+  background: var(--cy-accent-soft);
+}
+html[data-skin='cyber'] .help-note.tip .help-note-tag {
+  background: var(--cy-accent);
+  color: var(--cy-on-accent);
+}
+html[data-skin='cyber'] .help-toc-item.on {
+  box-shadow: inset 2px 0 0 var(--cy-accent);
+}
+html[data-skin='cyber'] .help-side {
+  border-right-color: var(--cy-line);
+}
+
+/* ─────────────────────────── 12. 播放条 / 今日速览 ─────────────────────────── */
+
+/* .pd-launch / .dp 只在启动页里；顶栏那条播放条（.pd-bar）不在这里动 */
+html[data-skin='cyber'] .pd-launch {
+  background: rgba(14, 20, 26, 0.96);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  border-radius: 4px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html[data-skin='cyber'] .pd-btn {
+  border-radius: 3px;
+}
+html[data-skin='cyber'] .pd-btn.pd-on {
+  border-color: rgba(46, 224, 141, 0.5);
+}
+html[data-skin='cyber'] .pd-volpop {
+  background: #121922;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  border-radius: 4px;
+}
+html[data-skin='cyber'] .pd-disc-hole {
+  background: #141b21;
+}
+html[data-skin='cyber'] .pd-bar {
+  border-left-color: var(--cy-line);
+}
+
+html[data-skin='cyber'] .dp {
+  background: rgba(14, 20, 26, 0.96);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--cy-line-lit);
+  border-radius: 4px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html[data-skin='cyber'] .dp-tabs {
+  border-bottom-color: var(--cy-line);
+}
+html[data-skin='cyber'] .dp-resume {
+  color: var(--cy-on-accent);
+  box-shadow: 0 0 12px rgba(46, 224, 141, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+html[data-skin='cyber'] .dp-lab::after {
+  background: linear-gradient(90deg, transparent, rgba(14, 20, 26, 0.92));
+}
+
+/* ─────────────────────────── 13. 启动页：开机面板 ─────────────────────────── */
+
+html[data-skin='cyber'] .launch {
+  color: var(--cy-text);
+  background:
+    radial-gradient(rgba(148, 216, 184, 0.05) 1px, transparent 1.4px) 0 0 / 22px 22px repeat,
+    radial-gradient(120% 80% at 76% 8%, rgba(46, 224, 141, 0.05), transparent 55%),
+    radial-gradient(140% 110% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(180deg, #0c1218, #090d12);
+}
+/* 风景装进"屏幕舷窗"：不再铺满，四周是面板和铭牌 */
+html[data-skin='cyber'] .launch-bg {
+  top: 84px;
+  left: 44%;
+  right: 56px;
+  bottom: 352px;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px var(--cy-line),
+    0 0 0 8px var(--cy-panel),
+    0 0 0 9px var(--cy-line-soft),
+    0 26px 70px rgba(0, 0, 0, 0.55),
+    0 0 46px rgba(46, 224, 141, 0.08);
+}
+html[data-skin='cyber'] .launch-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --bk: var(--cy-bracket);
+  background-image:
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    linear-gradient(var(--bk), var(--bk)),
+    radial-gradient(115% 85% at 50% 42%, transparent 58%, rgba(3, 8, 6, 0.5) 100%),
+    repeating-linear-gradient(0deg, rgba(2, 8, 5, 0.1) 0 1px, transparent 1px 3px);
+  background-position:
+    left top, left top, right top, right top,
+    left bottom, left bottom, right bottom, right bottom,
+    0 0, 0 0;
+  background-size:
+    13px 2px, 2px 13px, 13px 2px, 2px 13px,
+    13px 2px, 2px 13px, 13px 2px, 2px 13px,
+    100% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+/* 原来罩全页的暗纱退役：屏幕内部已经有自己的暗角和扫描线 */
+html[data-skin='cyber'] .launch-veil {
+  display: none;
+}
+html[data-skin='cyber'] .launch-grain {
+  opacity: 0.3;
+}
+@media (max-width: 1700px) {
+  html[data-skin='cyber'] .launch-bg {
+    left: 47%;
+  }
+}
+@media (max-width: 1280px) {
+  html[data-skin='cyber'] .launch-bg {
+    left: 50%;
+    top: 80px;
+    bottom: 372px;
+  }
+}
+
+/* 顶栏小字标：设备铭牌 */
+html[data-skin='cyber'] .launch-brand {
+  color: var(--cy-dim);
+  border: 1px solid var(--cy-line);
+  border-radius: 3px;
+  background: rgba(13, 19, 25, 0.8);
+  padding: 5px 12px;
+  letter-spacing: 0.16em;
+}
+/* 时钟：等宽读数 */
+html[data-skin='cyber'] .launch-time {
+  color: #e6f2ea;
+  text-shadow: 0 0 14px rgba(46, 224, 141, 0.3);
+}
+html[data-skin='cyber'] .launch-date-sm {
+  font-family: var(--font-mono);
+  color: var(--cy-dim);
+}
+
+/* 左下主区块：设备信息 + 带灯的大按钮 */
+html[data-skin='cyber'] .launch-kicker {
+  color: var(--cy-accent);
+  font-family: var(--font-mono);
+  letter-spacing: 0.22em;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+html[data-skin='cyber'] .launch-kicker::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--cy-accent);
+  box-shadow: 0 0 8px rgba(46, 224, 141, 0.7);
+}
+html[data-skin='cyber'] .launch-title {
+  color: #eef7f1;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 30px rgba(46, 224, 141, 0.18);
+}
+html[data-skin='cyber'] .launch-sub {
+  color: #cdddd4;
+}
+html[data-skin='cyber'] .launch-tag {
+  color: var(--cy-dim);
+}
+html[data-skin='cyber'] .launch-scene {
+  border-left: 2px solid var(--cy-accent);
+  padding-left: 10px;
+}
+html[data-skin='cyber'] .launch-scene-title {
+  color: #cdddd4;
+}
+html[data-skin='cyber'] .launch-scene-link {
+  color: var(--cy-accent);
+}
+
+/* 大按钮：一只带灯的开关 */
+html[data-skin='cyber'] .launch-enter {
+  position: relative;
+  height: 50px;
+  padding: 0 26px;
+  border-radius: 3px;
+  border: 1px solid var(--cy-accent);
+  background: linear-gradient(180deg, rgba(46, 224, 141, 0.16), rgba(46, 224, 141, 0.06));
+  color: #6fe9b4;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  box-shadow: 0 0 20px rgba(46, 224, 141, 0.2), inset 0 0 14px rgba(46, 224, 141, 0.1);
+  text-shadow: 0 0 10px rgba(46, 224, 141, 0.45);
+  transition: box-shadow 160ms cubic-bezier(0.2, 0.7, 0.2, 1), background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-skin='cyber'] .launch-enter::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--cy-accent);
+  box-shadow: 0 0 9px rgba(46, 224, 141, 0.85);
+}
+html[data-skin='cyber'] .launch-enter:hover {
+  transform: translateY(-1px);
+  color: #eafff4;
+  background: linear-gradient(180deg, rgba(46, 224, 141, 0.26), rgba(46, 224, 141, 0.1));
+  box-shadow: 0 0 34px rgba(46, 224, 141, 0.38), inset 0 0 20px rgba(46, 224, 141, 0.16);
+}
+/* 按下去：整颗灯点亮 */
+html[data-skin='cyber'] .launch-enter:active {
+  transform: translateY(0);
+  background: var(--cy-accent);
+  color: var(--cy-on-accent);
+  text-shadow: none;
+  box-shadow: 0 0 44px rgba(46, 224, 141, 0.55), inset 0 0 24px rgba(255, 255, 255, 0.3);
+}
+html[data-skin='cyber'] .launch-resume {
+  border: 1px solid var(--cy-line);
+  border-radius: 3px;
+  background: rgba(13, 19, 25, 0.7);
+  color: var(--cy-text);
+}
+html[data-skin='cyber'] .launch-resume:hover {
+  background: rgba(20, 28, 35, 0.9);
+  border-color: rgba(150, 216, 186, 0.45);
+}
+html[data-skin='cyber'] .launch-center span {
+  color: var(--cy-dim);
+  text-shadow: 0 0 12px rgba(46, 224, 141, 0.25);
+}
+html[data-skin='cyber'] .launch-loader {
+  background: rgba(150, 216, 186, 0.12);
+}
+html[data-skin='cyber'] .launch-loader i {
+  background: linear-gradient(90deg, transparent, var(--cy-accent), transparent);
+}
+
+/* ─────────────────────────── 14. 右上角窗口按钮：系统标题栏那三颗 ─────────────────────────── */
+
+html[data-skin='cyber'] .win-btns {
+  /* 几何沿用原样式（负外边距顶到面板边）：只换长相 */
+  border-left: 1px solid var(--cy-line);
+}
+html[data-skin='cyber'] .win-btn {
+  width: 46px;
+  color: var(--cy-dim);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+html[data-skin='cyber'] .win-btn:hover {
+  background: rgba(217, 228, 222, 0.1);
+  color: var(--cy-text);
+}
+html[data-skin='cyber'] .win-btn:active {
+  background: rgba(217, 228, 222, 0.18);
+  opacity: 1;
+}
+/* 关闭键悬停变红：和左边的工具按钮（方的小按钮）一眼分开 */
+html[data-skin='cyber'] .win-btn.win-close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+html[data-skin='cyber'] .win-btn.win-close:active {
+  background: #a82317;
+  opacity: 1;
+}
+/* 启动页上浮出来的那块小板 */
+html[data-skin='cyber'] .win-corner .win-btns {
+  background: #0e141a;
+  color: var(--cy-text);
+  border: 1px solid var(--cy-line);
+  border-top: 0;
+  border-right: 0;
+  border-radius: 0 0 0 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* ─────────────────────────── 15. 浅色主题：看得清为先 ─────────────────────────── */
+
+html[data-skin='cyber'][data-theme='light'] {
+  color-scheme: light;
+  --cy-bg: #d7ddd8;
+  --cy-panel: #e9ede9;
+  --cy-panel-2: #eef1ed;
+  --cy-well: #dde3de;
+  /* 屏幕保持暗色（串口读数区、代码屏是"仪器屏幕"，不该白掉） */
+  --cy-line: #a2b0a7;
+  --cy-line-soft: rgba(16, 60, 40, 0.22);
+  --cy-line-lit: rgba(12, 74, 48, 0.36);
+  --cy-bracket: rgba(10, 104, 66, 0.55);
+  --cy-bracket-lit: rgba(6, 130, 82, 0.9);
+  --cy-accent: #0a8153;
+  --cy-accent-soft: rgba(10, 129, 83, 0.12);
+  --cy-accent-glow: rgba(10, 129, 83, 0.35);
+  --cy-on-accent: #ffffff;
+  --cy-text: #17211b;
+  --cy-dim: #56655d;
+  --cy-overlay: rgba(24, 34, 28, 0.4);
+  --cy-shadow: 0 8px 24px rgba(30, 44, 36, 0.18);
+  --cy-frame-shadow: 0 10px 26px rgba(30, 44, 36, 0.16);
+  --text: var(--cy-text);
+  --dim: var(--cy-dim);
+  --panel: var(--cy-panel);
+  --panel-solid: #f2f5f2;
+  --panel-border: var(--cy-line-soft);
+  --popover-bg: rgba(246, 249, 246, 0.98);
+  --popover-text: var(--cy-text);
+  --popover-border: var(--cy-line-soft);
+  --hover: rgba(10, 40, 26, 0.07);
+  --input-bg: var(--cy-well);
+  --ok: #0e7a44;
+  --danger: #c22528;
+}
+html[data-skin='cyber'][data-theme='light'] body,
+html[data-skin='cyber'][data-theme='light'] body:has(.scenery-bg) {
+  background:
+    radial-gradient(rgba(12, 60, 40, 0.08) 1px, transparent 1.4px) 0 0 / 22px 22px repeat,
+    radial-gradient(130% 90% at 72% 0%, rgba(10, 129, 83, 0.05), transparent 55%),
+    linear-gradient(180deg, #dde3de, #d2d9d3);
+}
+html[data-skin='cyber'][data-theme='light'] {
+  scrollbar-color: #9faba3 transparent;
+}
+html[data-skin='cyber'][data-theme='light'] ::-webkit-scrollbar-thumb {
+  background: #9faba3;
+}
+html[data-skin='cyber'][data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background: #7f8d84;
+}
+
+/* 浅色下按钮 / 输入框的底色换掉（深色版写死了深底） */
+html[data-skin='cyber'][data-theme='light'] .btn:hover {
+  background: #e2e8e3;
+  border-color: rgba(12, 74, 48, 0.4);
+}
+html[data-skin='cyber'][data-theme='light'] .btn:active {
+  box-shadow: inset 0 0 10px rgba(10, 129, 83, 0.14), inset 0 0 0 1px rgba(10, 129, 83, 0.3);
+}
+html[data-skin='cyber'][data-theme='light'] .btn.primary {
+  background: linear-gradient(180deg, #0e8f5b, #0a7d4e);
+  border-color: rgba(6, 90, 58, 0.6);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(10, 129, 83, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+html[data-skin='cyber'][data-theme='light'] .btn.primary:hover {
+  filter: brightness(1.06);
+}
+html[data-skin='cyber'][data-theme='light'] .btn.danger {
+  color: #c22528;
+  border-color: rgba(194, 37, 40, 0.5);
+}
+html[data-skin='cyber'][data-theme='light'] .input:hover {
+  border-color: rgba(12, 74, 48, 0.4);
+}
+html[data-skin='cyber'][data-theme='light'] .tool-btn:hover,
+html[data-skin='cyber'][data-theme='light'] .tool-btn.on {
+  background: #e2e8e3;
+  border-color: rgba(12, 74, 48, 0.4);
+}
+html[data-skin='cyber'][data-theme='light'] .brand {
+  background: #eef1ed;
+}
+html[data-skin='cyber'][data-theme='light'] .brand:hover {
+  background: #e4eae5;
+  border-color: rgba(12, 74, 48, 0.4);
+}
+html[data-skin='cyber'][data-theme='light'] .logo {
+  background: linear-gradient(180deg, #0e8f5b, #0a7d4e);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(10, 129, 83, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+html[data-skin='cyber'][data-theme='light'] .toolchip {
+  background: #e2e8e3;
+  border-color: var(--cy-line);
+  color: #38473f;
+}
+html[data-skin='cyber'][data-theme='light'] .toolchip.warn {
+  color: #8f6510;
+}
+html[data-skin='cyber'][data-theme='light'] .topbar {
+  background: linear-gradient(180deg, #eef1ed, #e7ebe7);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom {
+  background: linear-gradient(180deg, #edf0ec, #e7ebe7);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .tabs {
+  background: linear-gradient(180deg, #eef1ed, #e7ebe7);
+  border-bottom-color: var(--cy-line);
+}
+html[data-skin='cyber'][data-theme='light'] .editor-bar {
+  background: linear-gradient(180deg, #eef1ed, #e7ebe7);
+  border-bottom-color: var(--cy-line);
+}
+html[data-skin='cyber'][data-theme='light'] .ed-keys,
+html[data-skin='cyber'][data-theme='light'] .ed-pos {
+  /* 一直压在暗色编辑区上：底保持暗、字保持浅 */
+  color: #93a89f;
+}
+html[data-skin='cyber'][data-theme='light'] .run-badge.ready {
+  color: #0c6e40;
+  border-color: rgba(14, 122, 68, 0.45);
+  background: rgba(14, 122, 68, 0.08);
+}
+html[data-skin='cyber'][data-theme='light'] .run-badge.run {
+  color: #08724a;
+  border-color: rgba(10, 129, 83, 0.6);
+  background: rgba(10, 129, 83, 0.1);
+}
+html[data-skin='cyber'][data-theme='light'] .run-badge.run::before {
+  background: #0e9d62;
+}
+html[data-skin='cyber'][data-theme='light'] .run-badge.pause {
+  color: #8f6510;
+  border-color: rgba(143, 101, 16, 0.55);
+  background: rgba(224, 165, 45, 0.14);
+}
+html[data-skin='cyber'][data-theme='light'] .run-badge.pause::before {
+  background: #d99a1f;
+  box-shadow: none;
+}
+html[data-skin='cyber'][data-theme='light'] .ed-pill.warn {
+  color: #8f6510;
+  border-color: rgba(143, 101, 16, 0.5);
+  background: rgba(224, 165, 45, 0.12);
+}
+html[data-skin='cyber'][data-theme='light'] .ed-pill.err {
+  color: #b3252b;
+}
+html[data-skin='cyber'][data-theme='light'] .ed-pill.ok {
+  color: #0c6e40;
+}
+html[data-skin='cyber'][data-theme='light'] .diag.warning .sev,
+html[data-skin='cyber'][data-theme='light'] .bottom .diag.warning .sev,
+html[data-skin='cyber'][data-theme='light'] .pp-run-warn {
+  color: #8f6510;
+}
+html[data-skin='cyber'][data-theme='light'] .diag.error .sev,
+html[data-skin='cyber'][data-theme='light'] .bottom .diag.error .sev,
+html[data-skin='cyber'][data-theme='light'] .pp-run-err {
+  color: #b3252b;
+}
+html[data-skin='cyber'][data-theme='light'] .msg.error,
+html[data-skin='cyber'][data-theme='light'] .bottom .msg.error {
+  color: #b3252b;
+  background: rgba(194, 37, 40, 0.1);
+}
+html[data-skin='cyber'][data-theme='light'] .msg.warn,
+html[data-skin='cyber'][data-theme='light'] .bottom .msg.warn {
+  color: #8f6510;
+  background: rgba(224, 165, 45, 0.14);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .bp-card-warm b {
+  color: #8f6510;
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .bp-card-bad b {
+  color: #b3252b;
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .bp-hist-status.bad {
+  color: #b3252b;
+  border-color: rgba(194, 37, 40, 0.45);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .bp-hist-status.run {
+  color: #0a8153;
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .bp-hist-cur {
+  color: #0a8153;
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .diag .zh em {
+  color: #0a8153;
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .diag.note .sev {
+  color: #1d6fa8;
+}
+/* 浅色下面板上的行内链接色 */
+html[data-skin='cyber'][data-theme='light'] .bottom .build-summary a {
+  color: #1d6fa8;
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .serial-line.me {
+  color: #2f7ea6;
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .serial-line.me .tag {
+  color: #7cc7e8;
+  border-color: rgba(124, 199, 232, 0.4);
+}
+
+/* 画布图纸在浅色面板上仍然是一张暖白纸：边框换成浅灰绿 */
+html[data-skin='cyber'][data-theme='light'] .canvas-wrap {
+  border-color: #97a59a;
+  box-shadow: var(--cy-frame-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+html[data-skin='cyber'][data-theme='light'] .part-sel-box {
+  fill: rgba(10, 129, 83, 0.08);
+  filter: drop-shadow(0 0 2px rgba(10, 129, 83, 0.5));
+}
+html[data-skin='cyber'][data-theme='light'] .canvas-tools {
+  background: rgba(238, 242, 238, 0.96);
+  border-color: rgba(12, 74, 48, 0.35);
+  box-shadow: 0 8px 22px rgba(30, 44, 36, 0.2);
+}
+html[data-skin='cyber'][data-theme='light'] .canvas-tools button {
+  color: #3c4a42;
+}
+html[data-skin='cyber'][data-theme='light'] .canvas-tools button:hover {
+  background: rgba(10, 60, 40, 0.1);
+  color: #17211b;
+}
+html[data-skin='cyber'][data-theme='light'] .canvas-tools button.on {
+  color: #0a8153;
+}
+html[data-skin='cyber'][data-theme='light'] .canvas-tools .canvas-zoom {
+  color: #0a8153;
+}
+html[data-skin='cyber'][data-theme='light'] .canvas-tools-sep {
+  background: rgba(12, 60, 40, 0.25);
+}
+
+/* 浅色下的零件槽、井、弹层 */
+html[data-skin='cyber'][data-theme='light'] .plib-head {
+  background: linear-gradient(180deg, #eef1ed, #e9ede9);
+  border-bottom-color: var(--cy-line);
+}
+html[data-skin='cyber'][data-theme='light'] .plib-card {
+  background: #e2e7e3;
+  border-color: var(--cy-line);
+  box-shadow: inset 0 1px 3px rgba(30, 44, 36, 0.12);
+}
+html[data-skin='cyber'][data-theme='light'] .plib-card:hover,
+html[data-skin='cyber'][data-theme='light'] .plib-card:focus-visible {
+  background: #e9efeb;
+  border-color: rgba(10, 129, 83, 0.65);
+  box-shadow: inset 0 1px 3px rgba(30, 44, 36, 0.12), 0 0 10px rgba(10, 129, 83, 0.12);
+}
+html[data-skin='cyber'][data-theme='light'] .pp-card,
+html[data-skin='cyber'][data-theme='light'] .dbg-sec {
+  background: #e2e7e3;
+  border-color: var(--cy-line);
+  box-shadow: inset 0 1px 3px rgba(30, 44, 36, 0.1);
+}
+html[data-skin='cyber'][data-theme='light'] .popover,
+html[data-skin='cyber'][data-theme='light'] .ed-menu,
+html[data-skin='cyber'][data-theme='light'] .ed-ctx,
+html[data-skin='cyber'][data-theme='light'] .canvas-menu,
+html[data-skin='cyber'][data-theme='light'] .canvas-tip,
+html[data-skin='cyber'][data-theme='light'] .canvas-hint,
+html[data-skin='cyber'][data-theme='light'] .plib-tip,
+html[data-skin='cyber'][data-theme='light'] .pd-volpop,
+html[data-skin='cyber'][data-theme='light'] .pj-dialog,
+html[data-skin='cyber'][data-theme='light'] .panel.cf-card {
+  background: rgba(246, 249, 246, 0.98);
+  border-color: rgba(12, 74, 48, 0.3);
+}
+html[data-skin='cyber'][data-theme='light'] .popover,
+html[data-skin='cyber'][data-theme='light'] .ed-menu,
+html[data-skin='cyber'][data-theme='light'] .panel.cf-card,
+html[data-skin='cyber'][data-theme='light'] .pj-dialog {
+  border-top: 2px solid var(--cy-accent);
+}
+html[data-skin='cyber'][data-theme='light'] .popover {
+  box-shadow: 0 14px 36px rgba(30, 44, 36, 0.22);
+}
+html[data-skin='cyber'][data-theme='light'] .ed-ctx-item:hover:not(:disabled),
+html[data-skin='cyber'][data-theme='light'] .canvas-menu button:hover:not(:disabled) {
+  background: rgba(10, 129, 83, 0.1);
+  box-shadow: inset 2px 0 0 var(--cy-accent);
+}
+html[data-skin='cyber'][data-theme='light'] .pop-item.on {
+  box-shadow: inset 2px 0 0 var(--cy-accent);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .tab.on {
+  background: rgba(10, 129, 83, 0.12);
+  border-color: rgba(10, 129, 83, 0.45);
+  box-shadow: inset 0 2px 0 var(--cy-accent);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .serial-log {
+  border-color: #92a096;
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.4);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .serial-help {
+  background: rgba(10, 129, 83, 0.1);
+  border-color: rgba(10, 129, 83, 0.3);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .raw pre,
+html[data-skin='cyber'][data-theme='light'] .bottom .bp-cmp {
+  background: #e2e7e3;
+  border-color: var(--cy-line);
+}
+html[data-skin='cyber'][data-theme='light'] .bottom .bp-card {
+  background: #e2e7e3;
+  border-color: var(--cy-line);
+}
+html[data-skin='cyber'][data-theme='light'] .help-code pre {
+  background: #10201b;
+  border-color: #2c4a3c;
+}
+html[data-skin='cyber'][data-theme='light'] .help-code pre code {
+  color: #cfe0d8;
+}
+html[data-skin='cyber'][data-theme='light'] .notice {
+  background: rgba(240, 244, 241, 0.97);
+  border-color: rgba(12, 74, 48, 0.3);
+  color: #17211b;
+  box-shadow: 0 12px 30px rgba(30, 44, 36, 0.25);
+}
+html[data-skin='cyber'][data-theme='light'] .exited {
+  background:
+    radial-gradient(rgba(12, 60, 40, 0.08) 1px, transparent 1.4px) 0 0 / 22px 22px repeat,
+    #d7ddd8;
+  color: var(--cy-text);
+}
+html[data-skin='cyber'][data-theme='light'] .pd-volpop {
+  /* 顶栏音量小浮层（挂 body 上）跟浅色面板走；启动页那份下面单独压回深色 */
+  background: rgba(246, 249, 246, 0.98);
+  border-color: rgba(12, 74, 48, 0.3);
+}
+html[data-skin='cyber'][data-theme='light'] .win-btns {
+  border-left-color: var(--cy-line);
+}
+html[data-skin='cyber'][data-theme='light'] .win-btn:hover {
+  background: rgba(12, 40, 28, 0.1);
+  color: var(--cy-text);
+}
+html[data-skin='cyber'][data-theme='light'] .win-btn:active {
+  background: rgba(12, 40, 28, 0.18);
+}
+
+/* 浅色主题下启动页保持"开机面板"的深色（机器不跟主题换色）。
+   播放条 / 今日速览 / 时钟这些只在 .launch 里，全部用 .launch 圈住，
+   别让它们漏到工作台顶栏去（浅色顶栏配浅字会看不见，实测踩过） */
+html[data-skin='cyber'][data-theme='light'] .launch * {
+  color: inherit;
+}
+html[data-skin='cyber'][data-theme='light'] .launch {
+  color: #d9e4de;
+  background:
+    radial-gradient(rgba(148, 216, 184, 0.05) 1px, transparent 1.4px) 0 0 / 22px 22px repeat,
+    linear-gradient(180deg, #0c1218, #090d12);
+}
+html[data-skin='cyber'][data-theme='light'] .launch-bg {
+  box-shadow:
+    0 0 0 1px #2c363c,
+    0 0 0 8px #10161c,
+    0 0 0 9px rgba(150, 216, 186, 0.16),
+    0 26px 70px rgba(0, 0, 0, 0.5),
+    0 0 46px rgba(46, 224, 141, 0.08);
+}
+html[data-skin='cyber'][data-theme='light'] .launch-brand {
+  color: #93a89f;
+  border-color: #2c363c;
+  background: rgba(13, 19, 25, 0.8);
+}
+html[data-skin='cyber'][data-theme='light'] .launch-kicker {
+  color: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-kicker::before {
+  background: #2ee08d;
+  box-shadow: 0 0 8px rgba(46, 224, 141, 0.7);
+}
+html[data-skin='cyber'][data-theme='light'] .launch-title {
+  color: #eef7f1;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-sub {
+  color: #cdddd4;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-tag,
+html[data-skin='cyber'][data-theme='light'] .launch-scene-credit,
+html[data-skin='cyber'][data-theme='light'] .launch-date-sm {
+  color: #93a89f;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-scene {
+  border-left-color: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-scene-title {
+  color: #cdddd4;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-scene-link {
+  color: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-enter {
+  border-color: #2ee08d;
+  background: linear-gradient(180deg, rgba(46, 224, 141, 0.16), rgba(46, 224, 141, 0.06));
+  color: #6fe9b4;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-enter::before {
+  background: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-enter:hover {
+  color: #eafff4;
+  background: linear-gradient(180deg, rgba(46, 224, 141, 0.26), rgba(46, 224, 141, 0.1));
+}
+html[data-skin='cyber'][data-theme='light'] .launch-enter:active {
+  background: #2ee08d;
+  color: #04140c;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-resume {
+  border-color: #2c363c;
+  background: rgba(13, 19, 25, 0.7);
+  color: #d9e4de;
+}
+html[data-skin='cyber'][data-theme='light'] .launch-resume:hover {
+  background: rgba(20, 28, 35, 0.9);
+  border-color: rgba(150, 216, 186, 0.45);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp {
+  background: rgba(14, 20, 26, 0.96);
+  border-color: rgba(150, 216, 186, 0.2);
+  color: #d9e4de;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp .dim,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-tab,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-news-m,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-lab-label,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-lab-time,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-lab-none,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-tip-head,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-tip-detail,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-tip-foot,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-quiz-stat,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-news-status {
+  color: #93a89f;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-tab-on,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-news-t,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-quiz-stem,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-lab-name,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-tip-title,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-opt,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-eg-name,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-chip {
+  color: #d9e4de;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-tab-on::after {
+  background: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-chip,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-opt,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-eg,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-ghost {
+  border-color: #2c363c;
+  background: rgba(255, 255, 255, 0.04);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-opt:hover:not(:disabled),
+html[data-skin='cyber'][data-theme='light'] .launch .dp-eg:hover:not(:disabled),
+html[data-skin='cyber'][data-theme='light'] .launch .dp-ghost:hover {
+  background: rgba(150, 216, 186, 0.08);
+  border-color: rgba(46, 224, 141, 0.5);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-resume {
+  background: linear-gradient(180deg, #0e8f5b, #0a7d4e);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-lab-side {
+  border-right-color: #2c363c;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-tip {
+  border-left-color: #2c363c;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-news-item:hover {
+  background: rgba(150, 216, 186, 0.08);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-news-item:hover .dp-news-t {
+  color: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-chip-d1,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-chip-d2,
+html[data-skin='cyber'][data-theme='light'] .launch .dp-chip-d3 {
+  color: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-quiz-explain {
+  border-left-color: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-quiz-explain strong {
+  color: #d9e4de;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-skel-bar {
+  background: rgba(150, 216, 186, 0.12);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .dp-lab::after {
+  background: linear-gradient(90deg, transparent, rgba(14, 20, 26, 0.94));
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-launch {
+  background: rgba(14, 20, 26, 0.96);
+  border-color: rgba(150, 216, 186, 0.2);
+  color: #d9e4de;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-title {
+  color: #d9e4de;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-time,
+html[data-skin='cyber'][data-theme='light'] .launch .pd-bar-hint,
+html[data-skin='cyber'][data-theme='light'] .launch .pd-volnum,
+html[data-skin='cyber'][data-theme='light'] .launch .pd-title-hint {
+  color: #93a89f;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-btn {
+  color: #d9e4de;
+  border-color: #2c363c;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-btn:hover:not(:disabled) {
+  background: rgba(150, 216, 186, 0.1);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-btn-main {
+  background: rgba(255, 255, 255, 0.05);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-btn.pd-on {
+  color: #2ee08d;
+  border-color: rgba(46, 224, 141, 0.5);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-fill {
+  background: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-rail {
+  background: rgba(150, 216, 186, 0.14);
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-disc {
+  border-color: #2c363c;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-disc-hole {
+  background: #141b21;
+  border-color: #2c363c;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-disc-mark {
+  background: #2ee08d;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-marquee {
+  color: #d9e4de;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .pd-volpop {
+  background: #121922;
+  border-color: rgba(150, 216, 186, 0.25);
+  color: #d9e4de;
+}
+html[data-skin='cyber'][data-theme='light'] .launch .win-corner .win-btns {
+  background: #0e141a;
+  color: #d9e4de;
+  border-color: #2c363c;
+}
+
+/* ─────────────────────────── 16. 动效偏好 ─────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin='cyber'] *,
+  html[data-skin='cyber'] *::before,
+  html[data-skin='cyber'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

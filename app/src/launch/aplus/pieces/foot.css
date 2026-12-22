@@ -1,0 +1,51 @@
+/* A+ foot：底部一行状态条（今日速览右边、播放器左边）。
+   压在暗纱风景上（插槽没有玻璃底），字固定浅色——和 launch.css 对 .launch-main 的处理一致，
+   浅色主题也不翻深。等宽小字，贴底和今日速览的下沿齐平。 */
+
+.ap-foot-root {
+  --dim: rgba(236, 234, 228, 0.66);
+  pointer-events: none;
+  min-width: 0; /* flex 子项：内容超宽时让省略号生效 */
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* 插槽底边在 32px；速览面板自身 padding-bottom 12px——再抬 12px，基线和速览最后一行大致齐 */
+  margin-bottom: 12px;
+}
+
+/* 就绪的小圆点：呼吸 3 秒一个来回（reduced-motion 不动，满亮静止） */
+.ap-foot-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok, #35b77a);
+  box-shadow: 0 0 6px rgba(53, 183, 122, 0.45);
+}
+
+.ap-foot-text {
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dim, #b9bfc7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-foot-dot {
+    animation: ap-foot-breathe 3s ease-in-out infinite;
+  }
+}
+
+@keyframes ap-foot-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,364 @@
+/* 调试面板（重做版）的样式：分组卡片、口线位格、外设状态行、变量表、RAM 十六进制表。
+   旧样式在 styles.css 的「调试面板」段；下面同名类是覆盖（本文件加载在后，同优先级时生效），
+   没被覆盖的旧类（.regs / .ports / .mem 系列 / .debug-body section）新版不再使用，规则自然失效。
+   颜色一律用 styles.css 的变量，不写死新颜色；动效统一 160ms cubic-bezier(.2,.7,.2,1)。 */
+
+/* ───────── 骨架（覆盖 .debug-head / .debug-body）───────── */
+
+.debug-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--panel-border);
+  font-size: 12.5px;
+  color: var(--dim);
+  flex-wrap: wrap;
+}
+.debug-head b {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  margin-left: 4px;
+}
+.debug-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+/* ───────── 分组卡片 ───────── */
+
+.dbg-sec {
+  flex: none;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+}
+[data-theme='light'] .dbg-sec {
+  background: rgba(0, 0, 0, 0.03);
+}
+.dbg-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dbg-sec-head:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.dbg-caret {
+  width: 0;
+  height: 0;
+  border-left: 4px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dbg-sec-head[aria-expanded='true'] .dbg-caret {
+  transform: rotate(90deg);
+}
+.dbg-sec-body {
+  padding: 4px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dbg-sec-empty {
+  padding: 6px 2px;
+}
+/* 空态提示是 .dim 全局类（浅色下约 3.3~4:1），面板里跟着调深一档（Q37 复量发现） */
+[data-theme='light'] .dbg-sec-empty.dim {
+  color: var(--dim-text);
+}
+
+/* ───────── 状态胶囊（覆盖 .chip）───────── */
+
+.chip {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  /* 灭着的位芯片（CY/AC/OV/P、口线位）提一档（Q37 F11）：--dim 压在深玻璃上偏弱；
+     用 --text 和 --dim 的混色，比普通文字柔一点、比原来的 --dim 亮一档，深浅两套主题都成立 */
+  color: color-mix(in srgb, var(--text) 45%, var(--dim));
+  font-family: var(--font-mono);
+  cursor: default;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b0d12; /* 和主按钮一样用深色字：强调色是按深字校过对比度的，白字不够清楚 */
+  font-weight: 700;
+}
+
+/* ───────── CPU 一组 ───────── */
+
+.dbg-kv-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.dbg-kv {
+  /* 寄存器标签走 -text 档（Q37 复量发现）：浅色下 --dim 压在玻璃上 4.0~4.5:1 贴着门槛下沿 */
+  color: var(--dim-text);
+  font-size: 12.5px;
+}
+.dbg-kv b {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  margin-left: 4px;
+}
+.dbg-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+/* ───────── 口线（覆盖 .bits）───────── */
+
+.bits {
+  display: inline-flex;
+  gap: 3px;
+  font-family: var(--font-mono);
+}
+.bits i {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--panel-border);
+  color: var(--dim);
+  font-size: 11px;
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.bits i.hi {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.dbg-port-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.dbg-port-name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  width: 22px;
+}
+.dbg-port-hex {
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.dbg-port-hex b {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* ───────── 外设状态行 ───────── */
+
+.dbg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 2px 0;
+}
+.dbg-row-label {
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 64px;
+}
+.dbg-row-note {
+  color: var(--dim);
+  font-size: 11px;
+}
+
+/* ───────── 变量表 ───────── */
+
+.dbg-vars {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.dbg-var-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  animation: dbg-flash 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dbg-var-name {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  min-width: 90px;
+}
+.dbg-var-tag {
+  color: var(--dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.dbg-var-value {
+  font-family: var(--font-mono);
+  color: var(--text);
+  margin-left: auto;
+  text-align: right;
+  word-break: break-all;
+}
+
+@keyframes dbg-flash {
+  0% {
+    background: var(--accent-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* ───────── 片内 RAM ───────── */
+
+.dbg-ram {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.dbg-ram-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* 左侧细色条：这一行属于哪个区 */
+.dbg-ram-row::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: transparent;
+}
+.dbg-ram-row.region-bank::before {
+  background: var(--dim);
+  opacity: 0.6;
+}
+.dbg-ram-row.region-bit::before {
+  background: var(--ok);
+}
+.dbg-ram-row.region-stack::before {
+  background: var(--warn);
+}
+.dbg-ram-row.region-sfr::before {
+  background: var(--accent);
+  opacity: 0.55;
+}
+.dbg-ram-addr {
+  color: var(--dim);
+  width: 22px;
+}
+.dbg-ram-cells {
+  display: inline-flex;
+  gap: 2px;
+}
+.dbg-ram-cell {
+  width: 21px;
+  text-align: center;
+  border-radius: 3px;
+  color: var(--text);
+  font-style: normal;
+  cursor: default;
+}
+.dbg-ram-cell.chg {
+  animation: dbg-flash 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dbg-ram-cell.sp {
+  background: var(--warn);
+  color: var(--panel-solid);
+  font-weight: 700;
+}
+.dbg-ram-ascii {
+  color: var(--dim);
+  margin-left: 4px;
+  letter-spacing: 1.5px;
+  white-space: pre;
+}
+
+.dbg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--dim);
+  font-size: 11px;
+  margin-top: 2px;
+}
+.dbg-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+.dbg-legend .lg-bank {
+  background: var(--dim);
+}
+.dbg-legend .lg-bit {
+  background: var(--ok);
+}
+.dbg-legend .lg-stack {
+  background: var(--warn);
+}
+.dbg-legend .lg-sfr {
+  background: var(--accent);
+}
+
+/* 尊重系统的“减少动态效果”设置 */
+@media (prefers-reduced-motion: reduce) {
+  .dbg-var-row,
+  .dbg-ram-cell.chg {
+    animation: none;
+  }
+  .dbg-caret,
+  .chip,
+  .bits i,
+  .dbg-sec-head {
+    transition: none;
+  }
+}

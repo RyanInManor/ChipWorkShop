@@ -1,0 +1,308 @@
+/* A+ 的 dock 块：右侧「功能入口」竖向玻璃条。
+   收起 = 56px 宽、只有图标；悬停 / 键盘聚焦 = 展开到 168px 显示名字和组名。
+   过渡统一 160ms cubic-bezier(.2,.7,.2,1)（DESIGN.md 第 5 节），尊重 prefers-reduced-motion。
+   说明卡（.ap-dock-card）挂在 body 上（fixed），不归这里的 overflow 管。
+   玻璃底、描边、阴影全部用 DESIGN.md 第 1 节的面板配方，颜色走 styles.css 现成的变量。 */
+
+/* 包裹层：插槽是 96px 宽的 flex 盒，不许它把展开的 168px 压回去；说明卡以它定位 */
+.ap-dock-wrap {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none; /* 接鼠标的只有功能条本身（root 里写了 auto） */
+}
+
+.ap-dock-root {
+  pointer-events: auto; /* 插槽盒子不接鼠标，这一条自己要接 */
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 56px;
+  max-height: 100%;
+  padding: 10px 6px;
+  /* 不用 999px：543px 高的条会被 CSS 等比缩成 84×84 的巨角，整个第一行都陷在顶帽弧线里，
+     角标必被裁。24px 依旧是圆润的竖向玻璃条，四角都能用 */
+  border-radius: 24px;
+  background: var(--panel, rgba(16, 19, 26, 0.72));
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.09));
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  transition: width 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ap-dock-root:hover,
+.ap-dock-root:focus-within {
+  width: 168px;
+}
+.ap-dock-root::-webkit-scrollbar {
+  width: 4px;
+}
+.ap-dock-root::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+/* ── 一颗功能 ── */
+
+.ap-dock-btn {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text, #e9e7e1);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ap-dock-btn:hover {
+  background: var(--hover, rgba(255, 255, 255, 0.07));
+}
+.ap-dock-btn:hover .ap-dock-ic {
+  color: #ffffff;
+}
+.ap-dock-btn:focus-visible {
+  outline: 1px solid var(--accent, #2aa876);
+  outline-offset: -1px;
+}
+.ap-dock-btn.is-active {
+  background: var(--accent-soft, rgba(42, 168, 118, 0.2));
+}
+.ap-dock-btn.is-active .ap-dock-ic {
+  color: var(--accent, #2aa876);
+}
+.ap-dock-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.ap-dock-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ap-dock-root:hover .ap-dock-name,
+.ap-dock-root:focus-within .ap-dock-name {
+  opacity: 1;
+  transform: none;
+}
+
+/* 角标：右上角一颗小药丸（强调色，面积很小）；搜索那颗是按键提示，走灰玻璃 */
+.ap-dock-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1;
+  background: var(--accent, #2aa876);
+  color: #06130d;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.ap-dock-badge-key {
+  /* 这颗在第一行：收在按钮角里，别探出条外 */
+  top: 2px;
+  right: 2px;
+  padding: 1px 4px;
+  font-size: 9.5px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--dim, #b9bfc7);
+  border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.09));
+  font-family: var(--font-mono, monospace);
+  letter-spacing: 0.02em;
+}
+/* 收起时（没悬停、没聚焦）：按键提示不画（放大镜谁都认得，它挂在条顶上还压着圆角）；
+   等级角标收进自己那颗图标的右上角——照「悬在按钮上沿」的位置，收起后正好卡在上下两颗图标中间，看不出是哪一颗的 */
+.ap-dock-root:not(:hover):not(:focus-within) .ap-dock-badge-key {
+  display: none;
+}
+.ap-dock-root:not(:hover):not(:focus-within) .ap-dock-badge:not(.ap-dock-badge-key) {
+  top: 3px;
+  right: 3px;
+  padding: 0 4px;
+  font-size: 9px;
+}
+
+/* ── 分组：一条细线 + 组名（展开才显示名字；收起时就是一条安静的线） ── */
+
+.ap-dock-gsep {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 14px;
+  margin: 3px 2px 1px;
+}
+.ap-dock-gsep::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.ap-dock-gname {
+  display: none;
+  flex: none;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--dim, #b9bfc7);
+  white-space: nowrap;
+}
+.ap-dock-root:hover .ap-dock-gname,
+.ap-dock-root:focus-within .ap-dock-gname {
+  display: block;
+  animation: ap-dock-fade 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes ap-dock-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 搜索下面那条线只在展开时出现（收起时由第一组的线把搜索隔开就够了） */
+.ap-dock-sep-s {
+  display: none;
+  flex: none;
+  height: 1px;
+  margin: 3px 8px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.ap-dock-root:hover .ap-dock-sep-s,
+.ap-dock-root:focus-within .ap-dock-sep-s {
+  display: block;
+}
+
+/* ── 组里的功能列表 ── */
+
+.ap-dock-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ── 左侧飞出的说明卡：绝对定位在包裹层上（right: 100%+14px），永远贴着功能条左缘，
+   展开 / 收起都跟着走；包裹层不裁切，功能条的 overflow 管不到它 ── */
+
+.ap-dock-card {
+  position: absolute;
+  right: calc(100% + 14px);
+  z-index: 40; /* 高于插槽(4)和播放器(10)，低于功能面板(76) */
+  width: 240px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(20, 23, 30, 0.95);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: ap-dock-card-in 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes ap-dock-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+.ap-dock-card strong {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text, #e9e7e1);
+}
+.ap-dock-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dim, #b9bfc7);
+}
+
+/* ── 窗口矮（1366×768 机房屏、1100×700 这种）：36px 图标、一组两列、内部滚动；名字收进说明卡，一颗不少 ──
+   760→900（Q46）：768/864 高的屏原来没进断点，单列 534px 高的条在矮槽里居中溢出，顶端顶出屏幕还压进窗口按钮悬停区 */
+
+@media (max-height: 900px) {
+  .ap-dock-root {
+    width: 84px;
+    padding: 8px 5px;
+    border-radius: 14px;
+  }
+  .ap-dock-root:hover,
+  .ap-dock-root:focus-within {
+    width: 128px;
+  }
+  .ap-dock-btn {
+    height: 36px;
+    border-radius: 10px;
+  }
+  .ap-dock-ic {
+    width: 36px;
+    height: 36px;
+  }
+  .ap-dock-ic svg {
+    width: 18px;
+    height: 18px;
+  }
+  .ap-dock-root .ap-dock-name {
+    display: none;
+  }
+  .ap-dock-items {
+    display: grid;
+    grid-template-columns: repeat(2, 36px);
+    gap: 2px;
+    justify-content: center;
+  }
+  .ap-dock-badge {
+    top: -4px;
+    right: -4px;
+    padding: 1px 4px;
+    font-size: 9px;
+  }
+}
+
+/* ── 减少动态效果：不过渡、不动画 ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-dock-root,
+  .ap-dock-btn,
+  .ap-dock-name,
+  .ap-dock-gname,
+  .ap-dock-card {
+    transition: none !important;
+    animation: none !important;
+  }
+}

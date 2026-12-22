@@ -1,0 +1,92 @@
+/* A+（原来的启动页 A 的「继续优化」）：页面骨架和 A 一模一样，样式都在 ../launch.css 里；
+   这里只管几个「插槽」的位置和层级——每一块优化（app/src/launch/aplus/pieces/*）住在自己的插槽盒子里。
+
+   层级：0 风景 / 1 暗纱 + 颗粒 / 2 氛围层（layer）和中间的句子（hero）/ 3 顶栏、标题区、今日速览 /
+        4 右侧功能入口（right）、底部状态（foot）/ 再往上是播放器和功能面板（它们自己带的层级）。 */
+
+.aplus-slot {
+  position: absolute;
+  pointer-events: none; /* 插槽盒子自己不接鼠标；块里要接鼠标的元素自己写 pointer-events: auto */
+}
+
+/* 整屏一层：压在风景和暗纱上面、所有文字和面板下面 */
+.aplus-layer {
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* 风景中间空着的那一大块：顶栏下面、标题区上方，右边让开功能入口。
+   标题区大约 300px 高、贴着今日速览（高度是量出来的 --launch-daily-h），所以下边界要让出这么多 */
+.aplus-hero {
+  left: 56px;
+  right: 140px;
+  top: 96px;
+  bottom: calc(var(--launch-daily-h, 272px) + 372px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+}
+
+/* 左上角顶栏里、品牌字下面的一小块：版本链接。
+   顶栏是 flex，插槽盒子绝对定位出来、不占 flex 的位；left 20 + 按钮自身的 8px 内边距，
+   文字正好和品牌字（顶栏 padding-left 28px）对齐在同一条轴线上。 */
+.aplus-brand {
+  left: 20px;
+  top: 46px;
+}
+
+/* 右侧竖着的一条：顶栏（约 88px）下面、播放器（约 340px）上面 */
+.aplus-right {
+  right: 24px;
+  top: 88px;
+  bottom: 340px;
+  width: 96px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* 底部「今日速览」和播放器之间空着的那一块（左边界 = 速览右缘 + 24；速览宽度和 launch.css 里 .launch-daily 同一个算式） */
+.aplus-foot {
+  left: calc(56px + min(62vw, 1100px, 100vw - 504px) + 24px);
+  right: 480px;
+  bottom: 32px;
+  height: var(--launch-daily-h, 272px);
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* 窄屏（不到 2100px）时底部那一块被速览和播放器挤没了：不摆 */
+@media (max-width: 2100px) {
+  .aplus-foot {
+    display: none;
+  }
+}
+
+@media (max-height: 900px) {
+  /* 功能条矮窗口约束（Q46）：760→900，768/864 高的屏原来差 8px/104px 没进断点，
+     功能条（.ap-dock-root 内容约 534px 高）在槽里垂直居中一溢出就顶出屏幕（1366 实测 y=−9）、
+     盖住右上角时钟、整条戳进窗口按钮悬停区（260×84）。断点提到 900 后这两档一起进。 */
+  .aplus-right {
+    top: 96px; /* ≥ 角区底 84 + 12：任何高度下功能条顶端都不进窗口按钮悬停区，也不盖时钟（24..66） */
+    bottom: 120px;
+  }
+  /* 让功能条的 max-height:100%（dock.css）真的生效：槽被 wrap 拉满、条最高就到槽底，
+     内容放不下时条内部自己滚，不再从槽里居中溢出到屏幕外 */
+  .ap-dock-wrap {
+    align-self: stretch;
+    align-items: center;
+  }
+}
+
+@media (max-height: 820px) {
+  /* 「今日一句」的矮窗口约束（Q46，和 motto.css 的同名断点配套）：只有 768 这档引言会叠到标题区
+     （1536×864 实测不叠、1920 更宽裕，所以这个断点比功能条的 900 收得紧），hero 从 72 起往下排、不居中溢出 */
+  .aplus-hero {
+    top: 72px;
+    align-items: flex-start;
+  }
+}

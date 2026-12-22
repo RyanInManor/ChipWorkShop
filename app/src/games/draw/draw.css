@@ -1,0 +1,682 @@
+/* 你画我猜（draw-guess）的样式。类名全部带 dg- 前缀；颜色只用 styles.css 里现成的变量，
+   深浅两套主题都成立。面板底是 --popover-bg（比玻璃面板更实），画板/图区用 --sheet 纸色。 */
+
+.dg-root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 16px;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* ── 模式选择 ── */
+
+.dg-menu {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-height: 0;
+}
+
+.dg-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 24px;
+  text-align: left;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.16s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dg-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+}
+
+.dg-card svg {
+  color: var(--accent);
+}
+
+.dg-card-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dg-card-desc {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.dg-daily {
+  flex: none;
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--dim);
+  background: var(--input-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+}
+
+.dg-daily-from {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  opacity: 0.8;
+}
+
+.dg-footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── 通用：页面壳、按钮、输入 ── */
+
+.dg-modepage {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: auto;
+}
+
+.dg-intro {
+  width: min(560px, 92%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 4px;
+}
+
+.dg-h {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.dg-dim {
+  margin: 0;
+  color: var(--dim);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.dg-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.dg-btn {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.16s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dg-btn:hover {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+
+.dg-btn-primary {
+  height: 40px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.dg-btn-primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+.dg-input {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 14px;
+  min-width: 0;
+}
+
+.dg-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.dg-good {
+  color: var(--ok);
+}
+
+.dg-bad {
+  color: var(--danger);
+}
+
+.dg-back {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.dg-back:hover {
+  background: var(--hover);
+}
+
+/* ── 同屏模式 · 设置 ── */
+
+.dg-setup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dg-setup-label {
+  flex: none;
+  width: 84px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.dg-chip {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.dg-chip:hover {
+  border-color: var(--accent);
+}
+
+.dg-chip-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.dg-team-names {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.dg-team-names .dg-input {
+  width: 110px;
+}
+
+/* ── 同屏模式 · 交棒 / 偷看 ── */
+
+.dg-pass-tag {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  text-transform: none;
+}
+
+.dg-word {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+}
+
+.dg-word-held {
+  color: var(--accent);
+}
+
+.dg-peek-ring {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--input-bg);
+  overflow: hidden;
+}
+
+.dg-peek-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s linear;
+}
+
+.dg-peek-btn {
+  align-self: flex-start;
+  user-select: none;
+  touch-action: none;
+}
+
+.dg-scores-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.dg-score-chip {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  color: var(--dim);
+}
+
+/* ── 同屏模式 · 画 ── */
+
+.dg-draw {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px 16px;
+  min-height: 0;
+}
+
+.dg-draw-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dg-draw-team {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dg-draw-hint {
+  color: var(--dim);
+  font-size: 12.5px;
+}
+
+.dg-timer {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  min-width: 44px;
+  text-align: right;
+  color: var(--text);
+}
+
+.dg-timer-low {
+  color: var(--warn);
+  animation: dg-blink 1s steps(2, start) infinite;
+}
+
+@keyframes dg-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* 画板：占面板一半以上，纸色（和电路画布同一张纸），橡皮时鼠标换成小方块 */
+.dg-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  border-radius: 12px;
+  background: var(--sheet);
+  border: 1px solid var(--panel-border);
+  overflow: hidden;
+}
+
+.dg-board-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.dg-board-erasing {
+  cursor: cell;
+}
+
+.dg-board-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--popover-bg);
+  border: 1px solid var(--panel-border);
+}
+
+.dg-board-colors,
+.dg-board-widths,
+.dg-board-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dg-board-actions {
+  margin-left: auto;
+}
+
+.dg-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.9;
+}
+
+.dg-dot:hover {
+  opacity: 1;
+}
+
+.dg-dot-on {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.dg-wdot {
+  height: 26px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dg-wdot:hover {
+  border-color: var(--panel-border);
+}
+
+.dg-wdot-on {
+  border-color: var(--accent);
+}
+
+.dg-wdot-inner {
+  display: block;
+  background: var(--text);
+  border-radius: 999px;
+}
+
+.dg-tool {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dg-tool:hover {
+  background: var(--hover);
+}
+
+.dg-tool-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dg-draw-actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ── 个人模式 ── */
+
+.dg-solo-q {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px 16px;
+  min-height: 0;
+}
+
+.dg-solo-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dg-progress {
+  color: var(--dim);
+  font-size: 12.5px;
+}
+
+.dg-solo-score {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text);
+}
+
+.dg-solo-figwrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--sheet);
+  border: 1px solid var(--panel-border);
+  padding: 14px;
+}
+
+.dg-fig {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.dg-solo-choose {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dg-opt {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dg-opt:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dg-solo-hint {
+  flex: none;
+  text-align: center;
+  margin: 0;
+}
+
+/* 揭晓：左边图（带文字标签），右边答案卡 */
+.dg-solo-reveal {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 18px 16px;
+  min-height: 0;
+}
+
+.dg-solo-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  min-width: 0;
+  overflow: auto;
+}
+
+.dg-solo-verdict {
+  font-size: 13px;
+}
+
+.dg-solo-name {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.dg-solo-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.dg-solo-philosophy {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--input-bg);
+  border-radius: 0 10px 10px 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--dim);
+}
+
+/* ── 一轮总结 ── */
+
+.dg-summary {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dg-summary li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.dg-summary li span:first-child {
+  font-family: var(--font-mono);
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ── 逐笔动画的关键帧 ── */
+
+@keyframes dg-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dg-fillin {
+  from {
+    fill-opacity: 0;
+  }
+  to {
+    fill-opacity: var(--dg-fill, 1);
+  }
+}
+
+@keyframes dg-opin {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: var(--dg-op, 1);
+  }
+}
+
+/* 浅色主题微调：面板底变白了，画板描边再淡一点即可（颜色都走变量，不用大改） */
+html[data-theme='light'] .dg-card,
+html[data-theme='light'] .dg-daily,
+html[data-theme='light'] .dg-solo-philosophy {
+  background: var(--input-bg);
+}
+
+/* 小窗口（1100×700）也不坏：选项两列变一列，菜单卡片竖排 */
+@media (max-width: 900px) {
+  .dg-menu {
+    grid-template-columns: 1fr;
+  }
+
+  .dg-solo-choose {
+    grid-template-columns: 1fr;
+  }
+
+  .dg-solo-reveal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 尊重「减少动态效果」 */
+@media (prefers-reduced-motion: reduce) {
+  .dg-fig [style] {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+
+  .dg-timer-low,
+  .dg-card,
+  .dg-peek-fill {
+    animation: none;
+    transition: none;
+  }
+}

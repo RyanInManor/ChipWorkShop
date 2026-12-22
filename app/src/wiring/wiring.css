@@ -1,0 +1,62 @@
+/*
+ * 连线辅助覆盖层的样式（WiringHints / WiringWarningsLayer）。
+ * 类名前缀 wr-；颜色只用 styles.css 的变量（--accent / --danger）；
+ * 动画只动 opacity（不重排）；prefers-reduced-motion 时全部静止。
+ */
+
+.wr-hints,
+.wr-warnings {
+  pointer-events: none;
+}
+
+/* 能连的引脚：强调色光圈，慢慢呼吸 */
+.wr-hint {
+  fill: none;
+}
+.wr-hint-ok {
+  stroke: var(--accent);
+  animation: wr-pulse 1.6s ease-in-out infinite;
+}
+/* 已经在同一根网络里：淡一圈、不呼吸（连了也是白连，但不是错） */
+.wr-hint-same {
+  stroke: var(--accent);
+  opacity: 0.28;
+}
+/* 连上去一定出事：红圈快闪 */
+.wr-hint-bad {
+  stroke: var(--danger);
+  animation: wr-pulse 0.9s ease-in-out infinite;
+}
+
+/* 有问题的导线：沿原线描一条红光带 */
+.wr-warn-wire {
+  stroke: var(--danger);
+  opacity: 0.55;
+  animation: wr-pulse 1.2s ease-in-out infinite;
+}
+/* 有问题的元件：外框发红光 */
+.wr-warn-part {
+  fill: var(--danger);
+  fill-opacity: 0.08;
+  stroke: var(--danger);
+  animation: wr-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes wr-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-hint-ok,
+  .wr-hint-bad,
+  .wr-warn-wire,
+  .wr-warn-part {
+    animation: none;
+  }
+}

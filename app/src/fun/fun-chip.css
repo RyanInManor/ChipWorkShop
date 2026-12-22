@@ -1,0 +1,353 @@
+/* 趣味功能 · 小芯片（fun-chip）。全部类名 fun-chip 前缀 */
+
+/* 容器：fixed 挂在 body 上，位置由脚本按画布区域算 */
+.fun-chip {
+  position: fixed;
+  z-index: 55;
+  pointer-events: none;
+  font-family: inherit;
+}
+
+.fun-chip-btn {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 260ms cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+/* 躲起来：本体滑出屏幕右缘，只露 16px 的一条（位置由脚本放在 innerWidth-16，多余的部分被屏幕裁掉）。
+   鼠标扫过去时探头多露一点，点一下就回来 */
+.fun-chip.fun-hidden:hover .fun-chip-btn {
+  transform: translateX(-8px);
+}
+
+/* ── P1 口的 8 个小灯（运行 / 暂停时显示） ── */
+.fun-chip-leds {
+  position: absolute;
+  top: -13px;
+  left: 2px;
+  right: 2px;
+  height: 10px;
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1px;
+  border-radius: 5px;
+  background: rgba(12, 16, 22, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.fun-chip-btn[data-lights='on'] .fun-chip-leds {
+  display: flex;
+}
+
+.fun-chip-led {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #333c46;
+  transition: background 90ms linear, box-shadow 90ms linear;
+}
+.fun-chip-led[data-on='1'] {
+  background: #86e29b;
+  box-shadow: 0 0 5px rgba(134, 226, 155, 0.85);
+}
+
+/* ── 本体 ── */
+.fun-chip-svg {
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+
+.fun-chip-pin {
+  fill: #c8a565;
+}
+.fun-chip-body {
+  fill: #1d232c;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+  transition: fill 300ms ease;
+}
+.fun-chip-notch {
+  fill: #0d1117;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 0.6;
+}
+.fun-chip-text {
+  fill: #5d6875;
+  font-size: 6px;
+  letter-spacing: 0.08em;
+  font-family: inherit;
+}
+
+/* 高兴的时候身体带一点暖色 */
+.fun-chip-btn[data-mood='happy'] .fun-chip-body {
+  fill: #26313c;
+}
+
+/* ── 眼睛 / 嘴：每个状态挑一组显示 ── */
+.fun-chip-eyes,
+.fun-chip-mouth {
+  display: none;
+}
+.fun-chip-eye {
+  fill: #ffd76e;
+}
+.fun-chip-eye-line {
+  fill: none;
+  stroke: #ffd76e;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.fun-chip-eye-ring {
+  fill: none;
+  stroke: #ffd76e;
+  stroke-width: 1.6;
+}
+.fun-chip-spin-dot {
+  fill: #ffd76e;
+}
+.fun-chip-mouth {
+  fill: none;
+  stroke: #d8dee6;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.fun-chip-btn[data-mood='idle'] .fun-chip-eyes-open,
+.fun-chip-btn[data-mood='idle'] .fun-chip-mouth-idle {
+  display: block;
+}
+.fun-chip-btn[data-mood='focus'] .fun-chip-eyes-focus,
+.fun-chip-btn[data-mood='focus'] .fun-chip-mouth-idle {
+  display: block;
+}
+.fun-chip-btn[data-mood='happy'] .fun-chip-eyes-happy,
+.fun-chip-btn[data-mood='happy'] .fun-chip-mouth-happy {
+  display: block;
+}
+.fun-chip-btn[data-mood='dizzy'] .fun-chip-eyes-dizzy,
+.fun-chip-btn[data-mood='dizzy'] .fun-chip-mouth-dizzy {
+  display: block;
+}
+.fun-chip-btn[data-mood='sleepy'] .fun-chip-eyes-sleep,
+.fun-chip-btn[data-mood='sleepy'] .fun-chip-mouth-sleep {
+  display: block;
+}
+
+/* 眨眼：只有闲着的时候眨 */
+.fun-chip-btn[data-mood='idle'] .fun-chip-eyes-open {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fun-chip-blink 4.6s infinite;
+}
+@keyframes fun-chip-blink {
+  0%,
+  93.5%,
+  100% {
+    transform: scaleY(1);
+  }
+  95.5%,
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* 晕：眼睛打转 + 身体晃两下 */
+.fun-chip-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fun-chip-spin 0.9s linear infinite;
+}
+.fun-chip-spin-alt {
+  animation-duration: 1.15s;
+  animation-direction: reverse;
+}
+@keyframes fun-chip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fun-chip-btn[data-mood='dizzy'] {
+  animation: fun-chip-shake 0.6s ease-in-out 2;
+}
+@keyframes fun-chip-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -2.5px 0;
+  }
+  75% {
+    translate: 2.5px 0;
+  }
+}
+
+/* ── 小星星（编译通过）和 zZ（打瞌睡）：脚本临时塞进来的 span ── */
+.fun-chip-star {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 12px;
+  line-height: 1;
+  color: #ffd76e;
+  text-shadow: 0 0 6px rgba(255, 215, 110, 0.7);
+  pointer-events: none;
+  animation: fun-chip-star 760ms ease-out forwards;
+}
+@keyframes fun-chip-star {
+  from {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--dx, 20px)), calc(-50% + var(--dy, -20px))) scale(1);
+    opacity: 0;
+  }
+}
+
+.fun-chip-zz {
+  position: absolute;
+  top: -4px;
+  right: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  font-style: italic;
+  color: #26313c;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  animation: fun-chip-zz 1.6s ease-out forwards;
+}
+@keyframes fun-chip-zz {
+  from {
+    transform: translate(0, 0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(10px, -20px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* ── 面板 ── */
+.fun-chip-panel {
+  position: fixed;
+  width: 268px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(14, 18, 24, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #d6dde6;
+  font-size: 12px;
+  z-index: 80;
+  animation: fun-chip-panel-in 180ms ease-out;
+}
+@keyframes fun-chip-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+.fun-chip-panel-head {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(214, 221, 230, 0.6);
+  margin-bottom: 8px;
+}
+.fun-chip-panel-sec {
+  margin-bottom: 10px;
+}
+.fun-chip-panel-cap {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(214, 221, 230, 0.5);
+  margin-bottom: 3px;
+}
+.fun-chip-panel-line {
+  color: #e6ecf3;
+  line-height: 1.55;
+}
+
+.fun-chip-ach {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fun-chip-ach-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(214, 221, 230, 0.45);
+}
+.fun-chip-ach-row.is-done {
+  color: #e6ecf3;
+}
+.fun-chip-ach-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(214, 221, 230, 0.2);
+  flex: none;
+}
+.fun-chip-ach-row.is-done .fun-chip-ach-dot {
+  background: #7ddc8f;
+  box-shadow: 0 0 5px rgba(125, 220, 143, 0.6);
+}
+.fun-chip-ach-name {
+  flex: 1;
+  min-width: 0;
+}
+.fun-chip-ach-time {
+  color: rgba(214, 221, 230, 0.55);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fun-chip-hidebtn {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 6px 0;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d6dde6;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.fun-chip-hidebtn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* 尊重“减少动态效果”：不眨眼、不打转、不晃，星星和 zZ 由脚本根本不生成 */
+@media (prefers-reduced-motion: reduce) {
+  .fun-chip-btn[data-mood='idle'] .fun-chip-eyes-open,
+  .fun-chip-spin,
+  .fun-chip-btn[data-mood='dizzy'],
+  .fun-chip-star,
+  .fun-chip-zz,
+  .fun-chip-panel {
+    animation: none !important;
+  }
+}

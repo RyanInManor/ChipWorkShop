@@ -1,0 +1,610 @@
+/* 今日速览面板（启动页左下角）。照 DESIGN.md：
+   深色毛玻璃 + 1px 内描边 + var(--radius) 圆角 + 大阴影；只用 styles.css 里的现成变量；
+   动效统一 160ms cubic-bezier(.2,.7,.2,1)，只解释状态变化；尊重 prefers-reduced-motion。 */
+
+.dp {
+  width: min(62vw, 1100px);
+  /* 高度上限要让 8 条新闻（两列四行）整行都露出来：原来 220px 时第四行只露半截，要在面板里滚。
+     启动页给标题区让位时按同一个数顶底（launch.css 的 --launch-daily-h 兜底值），改这里要一起改 */
+  max-height: min(272px, 36vh);
+  display: flex;
+  overflow: hidden;
+  background: var(--panel);
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.dp-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ───────── 标签栏 ───────── */
+
+.dp-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0 8px;
+  flex: none;
+  height: 36px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.dp-tab {
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 12.5px;
+  /* 未选中页签走 -text 档（Q37 F4）：浅色下 --dim 压在玻璃上只有 3.8:1 */
+  color: var(--dim-text);
+  cursor: pointer;
+  transition: color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dp-tab:hover {
+  color: var(--text);
+}
+
+.dp-tab-on {
+  color: var(--text);
+}
+
+/* 选中项底部的 2px 强调色短线 */
+.dp-tab-on::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.dp-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+}
+
+/* ───────── 小圆点 ───────── */
+
+.dp-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.dp-dot-new {
+  margin-left: 6px;
+  background: var(--ok);
+}
+
+.dp-dot-hide {
+  display: none;
+}
+
+.dp-dot-off {
+  background: var(--warn);
+}
+
+.dp-dot-ok {
+  background: var(--ok);
+}
+
+/* ───────── AI 资讯 ───────── */
+
+.dp-news-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* 两列都要能缩到比标题窄（标题一行放不下就打省略号）。写成 minmax(0, 1fr)：普通的 1fr 最窄也是
+     标题不换行时的整行宽度，速览面板窄一点时两列就会撑到面板外面去 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 16px;
+}
+
+/* 排在网格里的是列表项（li），链接在它里面：最小宽度要落在列表项上才管用 */
+.dp-news-list > li {
+  min-width: 0;
+}
+
+.dp-news-item {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 8px;
+  text-decoration: none;
+  min-width: 0;
+  transition: background-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dp-news-item:hover {
+  background: var(--hover);
+}
+
+.dp-news-t {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dp-news-item:hover .dp-news-t {
+  color: var(--accent);
+}
+
+.dp-news-m {
+  display: block;
+  font-size: 11px;
+  color: var(--dim-text); /* 资讯来源行走 -text 档（Q37 F4）：浅色下 3.8:1 不够看 */
+  font-variant-numeric: tabular-nums;
+}
+
+/* 骨架条：只在“加载中且还没内容”时出现 */
+.dp-skel {
+  display: grid;
+  gap: 10px;
+  padding: 10px 8px;
+}
+
+.dp-skel-bar {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--input-bg);
+  animation: dp-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dp-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.dp-empty {
+  padding: 18px 10px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+/* ───────── 每日一题 ───────── */
+
+.dp-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dp-quiz-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.dp-chip {
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+/* 难度用强调色标出字来（面积小，不超 DESIGN 的 5% 红线） */
+.dp-chip-d1,
+.dp-chip-d2,
+.dp-chip-d3 {
+  color: var(--accent);
+}
+
+.dp-quiz-stat {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-quiz-stem {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.dp-quiz-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+
+.dp-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  /* 高度随文字走（最少 30px）：选项长的允许折成两行。以前定死 30px + 不换行，长选项被截成「…」，题都读不全 */
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dp-opt:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+
+.dp-opt:disabled {
+  cursor: default;
+}
+
+.dp-opt-letter {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.dp-opt-text {
+  min-width: 0;
+  /* 最多两行，再长的才省略 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* 答题后：正确项绿色、选错的红色、其余变淡 */
+.dp-opt-ok {
+  border-color: var(--ok);
+}
+
+.dp-opt-ok .dp-opt-text,
+.dp-opt-ok .dp-opt-letter {
+  color: var(--ok);
+}
+
+.dp-opt-no {
+  border-color: var(--danger);
+}
+
+.dp-opt-no .dp-opt-text,
+.dp-opt-no .dp-opt-letter {
+  color: var(--danger);
+}
+
+.dp-answered .dp-opt-dim {
+  opacity: 0.5;
+}
+
+.dp-quiz-explain {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--dim);
+  border-left: 2px solid var(--accent);
+  padding: 2px 2px 2px 10px;
+}
+
+.dp-explain-ok {
+  border-left-color: var(--ok);
+}
+
+.dp-quiz-explain strong {
+  color: var(--text);
+  margin-right: 4px;
+  font-weight: 600;
+}
+
+.dp-quiz-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dp-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dp-ghost:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+/* ───────── 开始实验 ───────── */
+
+.dp-lab {
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  position: relative; /* 右缘渐隐提示的定位基准 */
+}
+
+/* 例程卡比可见区多（实测 14 张、横滚藏 8 张）：右缘一条渐隐，暗示右边还能滚（R11 #15）。
+   颜色跟面板实底走（浅色主题下自动变白），底下留两成透出来，不会把卡片整个糊掉 */
+.dp-lab::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 26px;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--panel-solid) 88%, transparent));
+  pointer-events: none;
+}
+
+.dp-lab-side {
+  flex: none;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 12px;
+  border-right: 1px solid var(--panel-border);
+}
+
+.dp-lab-label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+
+.dp-lab-name {
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-lab-time {
+  font-size: 11px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-lab-none {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+
+.dp-resume {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  /* 强调色底配深字（和启动页主按钮、工作台 .btn.primary 一致；白字只有约 3.0:1，R10 实测算式） */
+  color: #0b0d12;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dp-resume:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.dp-resume:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dp-lab-egs {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  /* 一行 3 个，多了横向滚 */
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 24px) / 3);
+  grid-template-rows: repeat(2, auto);
+  gap: 6px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+.dp-eg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dp-eg:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--accent);
+}
+
+.dp-eg:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.dp-eg-name {
+  max-width: 100%;
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dp-eg-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+
+/* ───────── 今日知识卡（面板右端的常驻小栏） ───────── */
+
+.dp-tip {
+  flex: none;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-left: 1px solid var(--panel-border);
+  min-height: 0;
+}
+
+.dp-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  flex: none;
+}
+
+.dp-tip-head svg {
+  color: var(--accent);
+  flex: none;
+}
+
+.dp-tip-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  /* 标题不许被挤矮：面板矮的时候由下面的正文去滚。以前标题被挤到和正文叠在一起（主会话 12-17 看图发现） */
+  flex: none;
+}
+
+.dp-tip-detail {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+
+.dp-tip-foot {
+  font-size: 11px;
+  color: var(--dim-text); /* 翻页行走 -text 档（Q37 F4）：浅色下 --dim 加 0.8 透明只剩 2.7:1 */
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+/* 浅色下翻页行不再叠透明度（Q37 F4）：--dim-text 已经够深，再叠 0.8 又掉回 4 出头 */
+[data-theme='light'] .dp-tip-foot {
+  opacity: 1;
+}
+
+/* ───────── 滚动条与动效偏好 ───────── */
+
+.dp-content::-webkit-scrollbar,
+.dp-lab-egs::-webkit-scrollbar,
+.dp-tip-detail::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dp-content::-webkit-scrollbar-thumb,
+.dp-lab-egs::-webkit-scrollbar-thumb,
+.dp-tip-detail::-webkit-scrollbar-thumb {
+  background: var(--panel-border);
+  border-radius: 4px;
+}
+
+.dp-content::-webkit-scrollbar-track,
+.dp-lab-egs::-webkit-scrollbar-track,
+.dp-tip-detail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp *,
+  .dp *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

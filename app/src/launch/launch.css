@@ -1,0 +1,374 @@
+/* LaunchPage（启动页）样式 — 设计语言见 docs/DESIGN.md。
+   层次：0 风景图 / 1 暗纱 + 颗粒 / 2 加载光带 + 中央品牌 / 3 内容（顶栏、左下主块、今日速览）。
+   右下播放条是 PlayerDock 自带的 fixed 定位（右下 32px，约 420×150），这里只在宽度上避开它。 */
+
+.launch {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0d12;
+  color: var(--text, #e9e7e1);
+  font-family: var(--font-ui, "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif);
+}
+
+/* ── 背景风景：加载完成后 600ms 淡入，40s 内 1.00 → 1.06 极缓慢放大（来回往返）── */
+
+.launch-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.launch-bg.is-ready {
+  opacity: 1;
+}
+.launch-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 暗色渐变纱：顶部 .74 → 中部 .56 → 底部 .82，任何图上浅色字都看得清 */
+.launch-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 10, 14, 0.74) 0%,
+    rgba(8, 10, 14, 0.56) 52%,
+    rgba(8, 10, 14, 0.82) 100%
+  );
+}
+
+/* 极淡的颗粒：两层细密的径向渐变点阵叠出来的质感，不用图片 */
+.launch-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.4px),
+    radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1.4px);
+  background-size: 5px 5px, 7px 7px;
+  background-position: 0 0, 3px 4px;
+}
+
+/* ── 风景没就位时：中央一个小小的品牌字 + 一条极细的加载光带 ── */
+
+.launch-center {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.launch-center.is-hidden {
+  opacity: 0;
+}
+.launch-center span {
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em; /* 抵掉最后一个字的字距，让整体看起来居中 */
+  color: var(--dim, #9aa1ab);
+}
+
+.launch-loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 128px;
+  height: 2px;
+  margin: 40px 0 0 -64px; /* 比屏幕中心略低一点，别和中央品牌字叠在一起 */
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  pointer-events: none;
+}
+.launch-loader i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(233, 231, 225, 0.9), transparent);
+}
+
+/* ── 顶栏：左上小字标 + 右上时钟 ── */
+
+.launch-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 24px 28px;
+}
+.launch-brand {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--dim, #9aa1ab);
+}
+.launch-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.launch-time {
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #e9e7e1);
+}
+.launch-date-sm {
+  font-size: 12px;
+  color: var(--dim, #9aa1ab);
+}
+
+/* ── 左下主区块 ──
+   没有“今日速览”时离底 120px；有速览时离底 = 速览面板高度 + 32px（JS 实测面板高度后写进
+   --launch-daily-h；测量回来之前先按面板的高度上限 272px 顶住——和 daily.css 里 .dp 的 max-height
+   是同一个数，改要一起改——避免标题盖到面板上）。 */
+
+.launch-main {
+  position: absolute;
+  left: 56px;
+  bottom: 120px;
+  z-index: 3;
+  max-width: min(720px, calc(100vw - 112px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 12px; /* 和下面的速览面板之间留一线呼吸 */
+  /* 速览面板高度随标签变化（资讯 264px / 实验 199px，L1 实测），这里让标题区跟着“滑”过去
+     而不是一瞬间跳上去（R11 #7） */
+  transition: bottom 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.launch[data-has-daily] .launch-main {
+  bottom: calc(var(--launch-daily-h, 272px) + 32px);
+}
+
+.launch-kicker {
+  margin: 0 0 16px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dim, #9aa1ab);
+}
+.launch-title {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  color: var(--text, #e9e7e1);
+}
+.launch-sub {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text, #e9e7e1);
+}
+.launch-tag {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--dim, #9aa1ab);
+}
+
+.launch-scene {
+  margin: 16px 0 0;
+  max-width: min(560px, 100%);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+.launch-scene-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text, #e9e7e1);
+}
+.launch-scene-credit {
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--dim, #9aa1ab);
+}
+.launch-scene-link {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--accent, #2aa876);
+  text-decoration: none;
+}
+.launch-scene-link:hover {
+  text-decoration: underline;
+}
+
+.launch-actions {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.launch-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent, #2aa876);
+  color: #0b0d12;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.launch-enter:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px var(--accent-glow, rgba(42, 168, 118, 0.38));
+}
+.launch-enter:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+.launch-enter:focus-visible,
+.launch-resume:focus-visible {
+  outline: 2px solid var(--accent, #2aa876);
+  outline-offset: 2px;
+}
+.launch-resume {
+  height: 46px;
+  padding: 0 20px;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text, #e9e7e1);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 160ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.launch-resume:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+/* 小窗口时启动页上的「全屏」（app/src/components/WindowButtons.tsx）：和「继续上次的实验」一个模样的次要按钮 */
+.launch-actions .launch-fullscreen {
+  height: 46px;
+  padding: 0 20px;
+  border-color: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 14px;
+}
+.launch-actions .launch-fullscreen:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── 浅色主题：标题区、顶栏小字、加载中的品牌字都直接压在暗纱风景上，
+      而暗纱（.launch-veil）不随主题变、永远是深色的——文字色跟着主题翻成深灰就看不清了
+     （R2 体检 B7：「芯工坊」大字几乎隐形）。这几块固定用深色主题那套浅字；
+      今日速览、播放条有自己的玻璃底，不在这一档里，照常跟主题走 ── */
+[data-theme="light"] .launch-main,
+[data-theme="light"] .launch-top,
+[data-theme="light"] .launch-center {
+  --text: #eceae4;
+  --dim: rgba(236, 234, 228, 0.72);
+}
+
+/* ── 今日速览容器：内容是主会话传进来的 <DailyPanel />，这里只管位置和宽度 ──
+   宽度 = min(62vw, 1100px)；第三项是保底：窄窗口时收窄，不压到右下角播放条（约 424px 宽）。 */
+
+.launch-daily {
+  position: absolute;
+  left: 56px;
+  bottom: 32px;
+  z-index: 3;
+  width: min(62vw, 1100px, calc(100vw - 504px));
+}
+
+/* ── 动效：各区块淡入 + 上移 12px，依次错开 60ms，总长 500ms 内；填 backwards，
+   动画结束后不再挂着 transform，免得影响内部 fixed 元素的定位 ── */
+
+@keyframes launch-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes launch-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes launch-sweep {
+  from {
+    transform: translateX(-56px);
+  }
+  to {
+    transform: translateX(136px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .launch-top,
+  .launch-main,
+  .launch-daily {
+    animation: launch-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  .launch-bg.is-ready img {
+    animation: launch-kenburns 40s ease-in-out infinite alternate;
+  }
+  .launch-loader i {
+    animation: launch-sweep 1.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 不放大、不入场、光带不扫，只留一条静止的微光线 */
+  .launch-loader i {
+    transform: translateX(40px);
+    opacity: 0.6;
+  }
+  .launch-main {
+    transition: none;
+  }
+}

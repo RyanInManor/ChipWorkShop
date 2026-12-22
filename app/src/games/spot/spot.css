@@ -1,0 +1,461 @@
+/* 电路找茬（spot-fault）面板。只管面板内部；玻璃外壳、标题栏由 HomePanelHost 管。
+   颜色都用主界面现成的变量；电路那一块是浅色纸底（和画布一致，见 DESIGN.md）。 */
+
+.sf-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  /* 面板窗的正文区自己不留边距（.home-panel-body 的 padding 是 0），边距得面板自己给：
+     这里不留的话，标题、说明、关卡行、计时、按钮全都贴着窗沿（离边框只有 1px——作者 12-18：「字位置不对，都快出去了」）。
+     左右 18px 和标题栏左缘、芯片养成面板（.pet-panel 的 16px 18px）对齐 */
+  padding: 16px 18px;
+  color: var(--text);
+}
+
+/* ───────────── 开始页 ───────────── */
+
+.sf-home {
+  justify-content: center;
+  gap: 14px;
+}
+
+.sf-title {
+  font-size: 30px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+}
+
+.sf-sub {
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.sf-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.sf-stats {
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+/* 开始页的按钮别被 flex 拉通栏 */
+.sf-home .sf-btn {
+  align-self: flex-start;
+  min-width: 220px;
+}
+
+/* ───────────── 顶栏（关卡 + 计时） ───────────── */
+
+.sf-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 36px;
+}
+
+.sf-stage {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.sf-qtitle {
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sf-timer {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sf-timer-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hover);
+  overflow: hidden;
+}
+
+.sf-timer-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent, #2aa876);
+  transition: width 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sf-timer-fill.low {
+  background: var(--danger, #d94436);
+}
+
+.sf-sec {
+  font-family: var(--font-mono, monospace);
+  font-size: 14px;
+  color: var(--dim);
+  min-width: 58px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ───────────── 主区：左纸面电路 + 右信息列 ───────────── */
+
+.sf-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.sf-paper {
+  position: relative;
+  background: #f6f5ef;
+  border-radius: 14px;
+  padding: 10px;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.sf-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sf-paper-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #7a776d;
+  background: rgba(246, 245, 239, 0.85);
+  padding: 2px 8px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.sf-paper-tag[data-fixed='true'] {
+  color: #1d6b4c;
+}
+
+/* 电路图元素：线、结点、可点区域 */
+
+.sf-wire {
+  stroke: #333;
+  stroke-width: 1.4;
+  fill: none;
+}
+
+.sf-wireg.sf-picked .sf-wire {
+  stroke: var(--accent, #2aa876);
+  stroke-width: 2.8;
+}
+
+.sf-junction {
+  fill: #333;
+  stroke: none;
+}
+
+.sf-hitline {
+  stroke: transparent;
+  stroke-width: 14;
+  fill: none;
+  cursor: pointer;
+}
+
+.sf-hitline.sf-canpick:hover {
+  stroke: rgba(42, 168, 118, 0.35);
+}
+
+.sf-hitbox {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+
+.sf-hitbox.sf-canpick:hover {
+  fill: rgba(42, 168, 118, 0.12);
+  stroke: var(--accent, #2aa876);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.sf-picked-box {
+  fill: none;
+  stroke: var(--accent, #2aa876);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+/* ───────────── 右列卡片 ───────────── */
+
+.sf-side {
+  display: flex;
+  flex-direction: column;
+  /* 间距压到 8：面板高固定 680，「有代码 + 点中了目标（怎么修）」那一屏右列要放四张卡，
+     松一点第三个修法就要滚动才看得到（12-18 实测内容 619 / 可视 546） */
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.sf-card {
+  background: var(--panel, rgba(16, 19, 26, 0.72));
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  flex: none;
+}
+
+.sf-label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+
+.sf-scene {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.sf-scene:last-child {
+  margin-bottom: 0;
+}
+
+.sf-goal {
+  margin: 0;
+  font-size: 13px;
+  color: var(--accent, #2aa876);
+}
+
+.sf-code {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #d8d5cd;
+  background: var(--input-bg, rgba(255, 255, 255, 0.07));
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  overflow: auto;
+  white-space: pre;
+  /* 限高 140：长程序在框里自己滚。再高会把「怎么修」挤出窗口（见 .sf-side 的注释） */
+  max-height: 140px;
+}
+
+.sf-phen {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sf-phen.bad {
+  color: var(--warn, #d9a521);
+}
+
+.sf-phen.good {
+  color: var(--ok, #30a46c);
+}
+
+.sf-fixes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sf-fix {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg, rgba(255, 255, 255, 0.07));
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sf-fix:hover {
+  border-color: var(--accent, #2aa876);
+  background: var(--hover);
+}
+
+.sf-next {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.sf-feedback {
+  margin: 0;
+  min-height: 18px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+/* 点错 / 选错的反馈才是警告色 */
+.sf-feedback.bad {
+  color: var(--danger, #d94436);
+}
+
+.sf-feedback.good {
+  color: var(--ok, #30a46c);
+}
+
+/* ───────────── 按钮 ───────────── */
+
+.sf-btn {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--input-bg, rgba(255, 255, 255, 0.07));
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sf-btn:hover {
+  border-color: var(--accent, #2aa876);
+}
+
+.sf-btn.primary {
+  height: 46px;
+  background: var(--accent, #2aa876);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.sf-btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+/* ───────────── 总结页 ───────────── */
+
+.sf-summary-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sf-verdict {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sf-verdict[data-win='true'] {
+  color: var(--ok, #30a46c);
+}
+
+.sf-score {
+  font-family: var(--font-mono, monospace);
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.sf-score-unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.sf-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.sf-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.sf-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.sf-dot.ok {
+  background: var(--ok, #30a46c);
+}
+
+.sf-dot.bad {
+  background: var(--danger, #d94436);
+}
+
+.sf-row-tier {
+  color: var(--dim);
+  font-size: 11px;
+  min-width: 32px;
+}
+
+.sf-row-name {
+  min-width: 0;
+}
+
+.sf-row-note {
+  margin-left: auto;
+  color: var(--dim);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sf-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* 窄窗口（1100×700 的小窗模式面板缩到 md 以下）时上下摆 */
+@media (max-width: 900px) {
+  .sf-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(220px, 1fr) minmax(0, 1fr);
+    overflow: auto;
+  }
+}
