@@ -58,6 +58,13 @@ describe('更新说明：解析 notes.md', () => {
     expect(old.notes).toEqual(['芯工坊 SNCC 当前版本']);
   });
 
+  it('换行是 CRLF 的也逐版读对（Windows 上默认克隆出来就是 CRLF；以前按「每行多 1 个字符」数位置，行数一多日期就串版）', () => {
+    const lf = readFileSync(path.join(fileURLToPath(new URL('../../', import.meta.url)), 'releases', 'notes.md'), 'utf8').replace(/\r\n/g, '\n');
+    const crlf = lf.replace(/\n/g, '\r\n');
+    expect(lf.split('\n').length).toBeGreaterThan(40); // 这份要够长，位置一点点往后偏才看得出来（上面那份短样例对得上）
+    expect([...parseNotesMd(crlf).entries()]).toEqual([...parseNotesMd(lf).entries()]);
+  });
+
   it('代码块里的 ## 不算版本；说明两头的空格去掉；没写「- 」的行不收', () => {
     const m = parseNotesMd(SAMPLE.replace(/\n## 0\.3\.0\n日期：2026-12-18[\s\S]*$/, '\n'));
     expect(m.has('9.9.9')).toBe(false);
